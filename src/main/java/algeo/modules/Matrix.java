@@ -21,7 +21,7 @@ public class Matrix {
         }
     }
 
-    // Getter
+    // Selector
     public int getBaris() {
         return baris;
     }
@@ -30,12 +30,38 @@ public class Matrix {
         return kolom;
     }
 
-    // Method
+    public double getElement(int i, int j){
+        if (i >= 0 && i < baris && j >= 0 && j < kolom) {
+            return data[i][j];
+        } else {
+            System.out.println("Index out of bounds");
+        }
+    }
+
+    // SIMPLE METHODS 
     public void displayInfo() {
         System.out.println("Matrix " + baris + "x" + kolom);
     }
 
-    // === METHOD STUB ===
+    public Matrix copy(){
+        Matrix newMatrix = new Matrix(this.baris, this.kolom);
+        for (int i = 0; i < this.baris; i++) {
+            for (int j = 0; j < this.kolom; j++) {
+                newMatrix.setElement(i, j, this.getElement(i, j));
+            }
+        }
+        return newMatrix;
+    }
+
+    public static Matrix identity(int n){
+        Matrix I = new Matrix(n, n);
+        for (int i = 0; i < n; i++) {
+            I.setElement(i, i, 1);
+        }
+        return I;
+    }
+
+        // === METHOD STUB ===
     public String eliminasiGauss() {
         // TODO: Implementasi metode eliminasi Gauss
         return "Eliminasi Gauss belum diimplementasi.";
