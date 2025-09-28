@@ -1,6 +1,8 @@
 package algeo.modules.matrix;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SPLSolver {
     private Matrix augmented;
@@ -112,7 +114,7 @@ public class SPLSolver {
         if (tidakAdaSolusi) {
             return "Solusi Tidak Ada";
         } else if (rank < nVar) {
-            return solusiTakHingga(A, rank);
+            return solusiTakHinggaGauss(A, rank);
         } else {
             return solusiUnik(subtitusiBalik(A, barisTerpakai));
         }
@@ -153,43 +155,141 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    private String solusiTakHingga(Matrix A, int rank) {
+    private String solusiTakHinggaGauss(Matrix A, int rank) {
         int nVar = A.getKolom() - 1;
         StringBuilder sb = new StringBuilder("Solusi Tak Hingga:\n");
+        boolean[] isPivotVar = new boolean[nVar];
+        int[] pivotCol = new int[rank];
 
-        boolean[] bebas = new boolean[nVar];
-        double[] solusi = new double[nVar];
-        Arrays.fill(bebas, true);
-
+        // Find pivot columns
         for (int i = 0; i < rank; i++) {
-            int kolomPivot = -1;
             for (int j = 0; j < nVar; j++) {
                 if (Math.abs(A.getElement(i, j)) > 1e-10) {
-                    kolomPivot = j;
+                    pivotCol[i] = j;
+                    isPivotVar[j] = true;
                     break;
                 }
             }
-
-            if (kolomPivot != -1) {
-                double sum = A.getElement(i, nVar);
-                for (int j = kolomPivot + 1; j < nVar; j++) {
-                    sum -= A.getElement(i, j) * solusi[j];
-                }
-                solusi[kolomPivot] = sum;
-                bebas[kolomPivot] = false;
-            }
         }
 
-        char parameter = 's';
+        // Assign parameter names to free variables
+        char paramName = 's';
+        String[] paramNames = new String[nVar];
         for (int i = 0; i < nVar; i++) {
-            sb.append("x").append(i + 1).append(" = ");
-            if (bebas[i]) {
-                sb.append(parameter++);
-            } else {
-                sb.append(String.format("%.3f", solusi[i]));
+            if (!isPivotVar[i]) {
+                paramNames[i] = String.valueOf(paramName++);
             }
-            sb.append("\n");
         }
+
+        // Store solutions as maps of coefficients for each parameter + constant
+        Map<Integer, Double>[] coefficients = new Map[nVar];
+        double[] constants = new double[nVar];
+
+        for (int i = 0; i < nVar; i++) {
+            coefficients[i] = new HashMap<>();
+            if (!isPivotVar[i]) {
+                // Free variable: coefficient 1 for itself, 0 for others
+                for (int k = 0; k < nVar; k++) {
+                    if (!isPivotVar[k]) {
+                        coefficients[i].put(k, (i == k) ? 1.0 : 0.0);
+                    }
+                }
+                constants[i] = 0.0;
+            }
+        }
+
+        // Back substitution with proper algebraic expansion
+        for (int i = rank - 1; i >= 0; i--) {
+            int pivotVarIndex = pivotCol[i];
+            double pivotCoeff = A.getElement(i, pivotVarIndex);
+
+            // Initialize with constant term
+            constants[pivotVarIndex] = A.getElement(i, nVar) / pivotCoeff;
+            coefficients[pivotVarIndex] = new HashMap<>();
+
+            // Initialize all free variable coefficients to 0
+            for (int k = 0; k < nVar; k++) {
+                if (!isPivotVar[k]) {
+                    coefficients[pivotVarIndex].put(k, 0.0);
+                }
+            }
+
+            // Process each term in the equation
+            for (int j = pivotVarIndex + 1; j < nVar; j++) {
+                double coeff = A.getElement(i, j) / pivotCoeff;
+                if (Math.abs(coeff) > 1e-10) {
+                    if (!isPivotVar[j]) {
+                        // Free variable - subtract its coefficient
+                        coefficients[pivotVarIndex].put(j, coefficients[pivotVarIndex].get(j) - coeff);
+                    } else {
+                        // Pivot variable - expand its expression
+                        constants[pivotVarIndex] -= coeff * constants[j];
+                        for (int k = 0; k < nVar; k++) {
+                            if (!isPivotVar[k]) {
+                                double currentCoeff = coefficients[pivotVarIndex].get(k);
+                                double addedCoeff = coefficients[j].get(k);
+                                coefficients[pivotVarIndex].put(k, currentCoeff - coeff * addedCoeff);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Build solution strings
+        for (int i = 0; i < nVar; i++) {
+            StringBuilder solution = new StringBuilder();
+            boolean hasTerms = false;
+
+            if (!isPivotVar[i]) {
+                // Free variable
+                solution.append(paramNames[i]);
+            } else {
+                // Pivot variable - build expression from coefficients
+                double constant = constants[i];
+
+                // Add constant term if non-zero
+                if (Math.abs(constant) > 1e-10) {
+                    solution.append(String.format("%.3f", constant));
+                    hasTerms = true;
+                }
+
+                // Add parameter terms
+                for (int j = 0; j < nVar; j++) {
+                    if (!isPivotVar[j]) {
+                        double coeff = coefficients[i].get(j);
+                        if (Math.abs(coeff) > 1e-10) {
+                            if (hasTerms) {
+                                solution.append(coeff > 0 ? " + " : " - ");
+                                if (Math.abs(Math.abs(coeff) - 1.0) > 1e-10) {
+                                    solution.append(String.format("%.3f", Math.abs(coeff))).append(" * ");
+                                }
+                            } else {
+                                if (coeff < 0) {
+                                    solution.append("- ");
+                                    if (Math.abs(Math.abs(coeff) - 1.0) > 1e-10) {
+                                        solution.append(String.format("%.3f", Math.abs(coeff))).append(" * ");
+                                    }
+                                } else {
+                                    if (Math.abs(coeff - 1.0) > 1e-10) {
+                                        solution.append(String.format("%.3f", coeff)).append(" * ");
+                                    }
+                                }
+                            }
+                            solution.append(paramNames[j]);
+                            hasTerms = true;
+                        }
+                    }
+                }
+
+                if (!hasTerms) {
+                    solution.append("0");
+                }
+            }
+
+            sb.append("x").append(i + 1).append(" = ").append(solution.toString()).append("\n");
+        }
+
         return sb.toString();
     }
 }
@@ -197,9 +297,8 @@ public class SPLSolver {
 class Main {
     public static void main(String[] args) {
         double[][] data = {
-                { 2, 1, -1, 8 },
-                { -3, -1, 2, -11 },
-                { 0, 0, 0, 5 }
+                { 1, 1, -1, 2, 4 }, // persamaan 1
+                { 5, 1, 4, -1, 5 }, // persamaan 3
         };
         Matrix augmentedMatrix = new Matrix(data);
         SPLSolver solver = new SPLSolver(augmentedMatrix);
