@@ -91,7 +91,7 @@ public class SPLSolver {
         boolean tidakAdaSolusi = false;
         int rank = 0;
 
-        for (int i = 0; i < barisTerpakai; i++) {
+        for (int i = 0; i < A.getBaris(); i++) {
             boolean semuaNol = true;
             for (int j = 0; j < nVar; j++) {
                 if (Math.abs(A.getElement(i, j)) > 1e-10) {
@@ -199,7 +199,7 @@ class Main {
         double[][] data = {
                 { 2, 1, -1, 8 },
                 { -3, -1, 2, -11 },
-                { -2, 1, 2, -3 }
+                { 0, 0, 0, 5 }
         };
         Matrix augmentedMatrix = new Matrix(data);
         SPLSolver solver = new SPLSolver(augmentedMatrix);
