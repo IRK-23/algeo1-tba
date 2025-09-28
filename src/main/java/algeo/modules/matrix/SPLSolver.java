@@ -54,21 +54,21 @@ public class SPLSolver {
         int nVar = mat.getKolom() - 1;
 
         for (int i = barisTerpakai - 1; i >= 0; i--) {
-            int pivotCol = -1;
+            int kolomPivot = -1;
             for (int j = 0; j < nVar; j++) {
                 if (Math.abs(mat.getElement(i, j)) > 1e-10) {
-                    pivotCol = j;
+                    kolomPivot = j;
                     break;
                 }
             }
-            if (pivotCol == -1)
+            if (kolomPivot == -1)
                 continue;
 
             for (int k = i - 1; k >= 0; k--) {
-                double faktor = mat.getElement(k, pivotCol);
+                double faktor = mat.getElement(k, kolomPivot);
                 if (Math.abs(faktor) < 1e-10)
                     continue;
-                for (int j = pivotCol; j <= nVar; j++) {
+                for (int j = kolomPivot; j <= nVar; j++) {
                     mat.setElement(k, j, mat.getElement(k, j) - faktor * mat.getElement(i, j));
                 }
                 sb.append("Eliminasi baris " + (k + 1) + " menggunakan baris " + (i + 1) + ":\n");
@@ -198,35 +198,35 @@ public class SPLSolver {
         int nVar = A.getKolom() - 1;
         StringBuilder sb = new StringBuilder("Solusi Tak Hingga:\n");
         boolean[] isPivotVar = new boolean[nVar];
-        int[] pivotCol = new int[rank];
+        int[] kolomPivot = new int[rank];
 
         for (int i = 0; i < rank; i++) {
             for (int j = 0; j < nVar; j++) {
                 if (Math.abs(A.getElement(i, j)) > 1e-10) {
-                    pivotCol[i] = j;
+                    kolomPivot[i] = j;
                     isPivotVar[j] = true;
                     break;
                 }
             }
         }
 
-        char paramName = 's';
-        String[] paramNames = new String[nVar];
+        char param = 's';
+        String[] params = new String[nVar];
         for (int i = 0; i < nVar; i++) {
             if (!isPivotVar[i]) {
-                paramNames[i] = String.valueOf(paramName++);
+                params[i] = String.valueOf(param++);
             }
         }
 
-        Map<Integer, Double>[] coefficients = new Map[nVar];
+        Map<Integer, Double>[] koefisien = new Map[nVar];
         double[] constants = new double[nVar];
 
         for (int i = 0; i < nVar; i++) {
-            coefficients[i] = new HashMap<>();
+            koefisien[i] = new HashMap<>();
             if (!isPivotVar[i]) {
                 for (int k = 0; k < nVar; k++) {
                     if (!isPivotVar[k]) {
-                        coefficients[i].put(k, (i == k) ? 1.0 : 0.0);
+                        koefisien[i].put(k, (i == k) ? 1.0 : 0.0);
                     }
                 }
                 constants[i] = 0.0;
@@ -234,30 +234,30 @@ public class SPLSolver {
         }
 
         for (int i = rank - 1; i >= 0; i--) {
-            int pivotVarIndex = pivotCol[i];
-            double pivotCoeff = A.getElement(i, pivotVarIndex);
+            int indeksPivotVar = kolomPivot[i];
+            double koefPivot = A.getElement(i, indeksPivotVar);
 
-            constants[pivotVarIndex] = A.getElement(i, nVar) / pivotCoeff;
-            coefficients[pivotVarIndex] = new HashMap<>();
+            constants[indeksPivotVar] = A.getElement(i, nVar) / koefPivot;
+            koefisien[indeksPivotVar] = new HashMap<>();
 
             for (int k = 0; k < nVar; k++) {
                 if (!isPivotVar[k]) {
-                    coefficients[pivotVarIndex].put(k, 0.0);
+                    koefisien[indeksPivotVar].put(k, 0.0);
                 }
             }
 
-            for (int j = pivotVarIndex + 1; j < nVar; j++) {
-                double coeff = A.getElement(i, j) / pivotCoeff;
-                if (Math.abs(coeff) > 1e-10) {
+            for (int j = indeksPivotVar + 1; j < nVar; j++) {
+                double Koef = A.getElement(i, j) / koefPivot;
+                if (Math.abs(Koef) > 1e-10) {
                     if (!isPivotVar[j]) {
-                        coefficients[pivotVarIndex].put(j, coefficients[pivotVarIndex].get(j) - coeff);
+                        koefisien[indeksPivotVar].put(j, koefisien[indeksPivotVar].get(j) - Koef);
                     } else {
-                        constants[pivotVarIndex] -= coeff * constants[j];
+                        constants[indeksPivotVar] -= Koef * constants[j];
                         for (int k = 0; k < nVar; k++) {
                             if (!isPivotVar[k]) {
-                                double currentCoeff = coefficients[pivotVarIndex].get(k);
-                                double addedCoeff = coefficients[j].get(k);
-                                coefficients[pivotVarIndex].put(k, currentCoeff - coeff * addedCoeff);
+                                double currentKoef = koefisien[indeksPivotVar].get(k);
+                                double addedKoef = koefisien[j].get(k);
+                                koefisien[indeksPivotVar].put(k, currentKoef - Koef * addedKoef);
                             }
                         }
                     }
@@ -266,52 +266,52 @@ public class SPLSolver {
         }
 
         for (int i = 0; i < nVar; i++) {
-            StringBuilder solution = new StringBuilder();
+            StringBuilder solusi = new StringBuilder();
             boolean hasTerms = false;
 
             if (!isPivotVar[i]) {
-                solution.append(paramNames[i]);
+                solusi.append(params[i]);
             } else {
                 double constant = constants[i];
 
                 if (Math.abs(constant) > 1e-10) {
-                    solution.append(String.format("%.3f", constant));
+                    solusi.append(String.format("%.3f", constant));
                     hasTerms = true;
                 }
 
                 for (int j = 0; j < nVar; j++) {
                     if (!isPivotVar[j]) {
-                        double coeff = coefficients[i].get(j);
-                        if (Math.abs(coeff) > 1e-10) {
+                        double Koef = koefisien[i].get(j);
+                        if (Math.abs(Koef) > 1e-10) {
                             if (hasTerms) {
-                                solution.append(coeff > 0 ? " + " : " - ");
-                                if (Math.abs(Math.abs(coeff) - 1.0) > 1e-10) {
-                                    solution.append(String.format("%.3f", Math.abs(coeff))).append(" * ");
+                                solusi.append(Koef > 0 ? " + " : " - ");
+                                if (Math.abs(Math.abs(Koef) - 1.0) > 1e-10) {
+                                    solusi.append(String.format("%.3f", Math.abs(Koef))).append(" * ");
                                 }
                             } else {
-                                if (coeff < 0) {
-                                    solution.append("- ");
-                                    if (Math.abs(Math.abs(coeff) - 1.0) > 1e-10) {
-                                        solution.append(String.format("%.3f", Math.abs(coeff))).append(" * ");
+                                if (Koef < 0) {
+                                    solusi.append("- ");
+                                    if (Math.abs(Math.abs(Koef) - 1.0) > 1e-10) {
+                                        solusi.append(String.format("%.3f", Math.abs(Koef))).append(" * ");
                                     }
                                 } else {
-                                    if (Math.abs(coeff - 1.0) > 1e-10) {
-                                        solution.append(String.format("%.3f", coeff)).append(" * ");
+                                    if (Math.abs(Koef - 1.0) > 1e-10) {
+                                        solusi.append(String.format("%.3f", Koef)).append(" * ");
                                     }
                                 }
                             }
-                            solution.append(paramNames[j]);
+                            solusi.append(params[j]);
                             hasTerms = true;
                         }
                     }
                 }
 
                 if (!hasTerms) {
-                    solution.append("0");
+                    solusi.append("0");
                 }
             }
 
-            sb.append("x").append(i + 1).append(" = ").append(solution.toString()).append("\n");
+            sb.append("x").append(i + 1).append(" = ").append(solusi.toString()).append("\n");
         }
 
         return sb.toString();
