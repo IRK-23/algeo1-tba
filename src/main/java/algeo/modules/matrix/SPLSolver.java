@@ -153,9 +153,9 @@ public class SPLSolver {
         if (tidakAdaSolusi) {
             return "Solusi Tidak Ada";
         } else if (rank < nVar) {
-            return solusiTakHinggaGauss(A, rank);
+            return solusiTakHingga(A, rank);
         } else {
-            return solusiUnikGauss(subtitusiBalik(A, barisTerpakai));
+            return solusiUnik(subtitusiBalik(A, barisTerpakai));
         }
     }
 
@@ -184,7 +184,7 @@ public class SPLSolver {
         return solusi;
     }
 
-    private String solusiUnikGauss(double[] solusi) {
+    private String solusiUnik(double[] solusi) {
         StringBuilder sb = new StringBuilder("Solusi Unik:\n");
 
         for (int i = 0; i < solusi.length; i++) {
@@ -194,7 +194,7 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    private String solusiTakHinggaGauss(Matrix A, int rank) {
+    private String solusiTakHingga(Matrix A, int rank) {
         int nVar = A.getKolom() - 1;
         StringBuilder sb = new StringBuilder("Solusi Tak Hingga:\n");
         boolean[] isPivotVar = new boolean[nVar];
