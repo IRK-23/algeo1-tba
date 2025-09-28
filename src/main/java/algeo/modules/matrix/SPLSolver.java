@@ -78,7 +78,7 @@ public class SPLSolver {
         }
     }
 
-    private int eliminasiMaju(Matrix mat, StringBuilder sb) {
+    public static int eliminasiMaju(Matrix mat, StringBuilder sb) {
         int m = mat.getBaris();
         int n = mat.getKolom();
         int nBaris = 0;
@@ -159,7 +159,7 @@ public class SPLSolver {
         }
     }
 
-    private double[] subtitusiBalik(Matrix A, int barisTerpakai) {
+    public static double[] subtitusiBalik(Matrix A, int barisTerpakai) {
         int nVar = A.getKolom() - 1;
         double[] solusi = new double[nVar];
 
@@ -318,17 +318,17 @@ public class SPLSolver {
     }
 }
 
-class Main {
-    public static void main(String[] args) {
-        double[][] data = {
-                { 2, 1, -1, 8 },
-                { -3, -1, 2, -11 },
-                { -2, 1, 2, -3 }
-        };
-        Matrix augmentedMatrix = new Matrix(data);
-        SPLSolver solver = new SPLSolver(augmentedMatrix);
+// class Main {
+// public static void main(String[] args) {
+// double[][] data = {
+// { 2, 1, -1, 8 },
+// { -3, -1, 2, -11 },
+// { -2, 1, 2, -3 }
+// };
+// Matrix augmentedMatrix = new Matrix(data);
+// SPLSolver solver = new SPLSolver(augmentedMatrix);
 
-        System.out.println(solver.eliminasiGaussJordan());
-    }
+// System.out.println(solver.eliminasiGaussJordan());
+// }
 
-}
+// }
