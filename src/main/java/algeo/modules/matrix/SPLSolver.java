@@ -65,7 +65,6 @@ public class SPLSolver {
             if (pivotCol == -1)
                 continue;
 
-            // hilangkan semua elemen di atas pivot
             for (int k = i - 1; k >= 0; k--) {
                 double faktor = mat.getElement(k, pivotCol);
                 if (Math.abs(faktor) < 1e-10)
@@ -202,7 +201,6 @@ public class SPLSolver {
         boolean[] isPivotVar = new boolean[nVar];
         int[] pivotCol = new int[rank];
 
-        // Find pivot columns
         for (int i = 0; i < rank; i++) {
             for (int j = 0; j < nVar; j++) {
                 if (Math.abs(A.getElement(i, j)) > 1e-10) {
@@ -213,7 +211,6 @@ public class SPLSolver {
             }
         }
 
-        // Assign parameter names to free variables
         char paramName = 's';
         String[] paramNames = new String[nVar];
         for (int i = 0; i < nVar; i++) {
@@ -222,14 +219,12 @@ public class SPLSolver {
             }
         }
 
-        // Store solutions as maps of coefficients for each parameter + constant
         Map<Integer, Double>[] coefficients = new Map[nVar];
         double[] constants = new double[nVar];
 
         for (int i = 0; i < nVar; i++) {
             coefficients[i] = new HashMap<>();
             if (!isPivotVar[i]) {
-                // Free variable: coefficient 1 for itself, 0 for others
                 for (int k = 0; k < nVar; k++) {
                     if (!isPivotVar[k]) {
                         coefficients[i].put(k, (i == k) ? 1.0 : 0.0);
@@ -239,31 +234,25 @@ public class SPLSolver {
             }
         }
 
-        // Back substitution with proper algebraic expansion
         for (int i = rank - 1; i >= 0; i--) {
             int pivotVarIndex = pivotCol[i];
             double pivotCoeff = A.getElement(i, pivotVarIndex);
 
-            // Initialize with constant term
             constants[pivotVarIndex] = A.getElement(i, nVar) / pivotCoeff;
             coefficients[pivotVarIndex] = new HashMap<>();
 
-            // Initialize all free variable coefficients to 0
             for (int k = 0; k < nVar; k++) {
                 if (!isPivotVar[k]) {
                     coefficients[pivotVarIndex].put(k, 0.0);
                 }
             }
 
-            // Process each term in the equation
             for (int j = pivotVarIndex + 1; j < nVar; j++) {
                 double coeff = A.getElement(i, j) / pivotCoeff;
                 if (Math.abs(coeff) > 1e-10) {
                     if (!isPivotVar[j]) {
-                        // Free variable - subtract its coefficient
                         coefficients[pivotVarIndex].put(j, coefficients[pivotVarIndex].get(j) - coeff);
                     } else {
-                        // Pivot variable - expand its expression
                         constants[pivotVarIndex] -= coeff * constants[j];
                         for (int k = 0; k < nVar; k++) {
                             if (!isPivotVar[k]) {
@@ -277,25 +266,20 @@ public class SPLSolver {
             }
         }
 
-        // Build solution strings
         for (int i = 0; i < nVar; i++) {
             StringBuilder solution = new StringBuilder();
             boolean hasTerms = false;
 
             if (!isPivotVar[i]) {
-                // Free variable
                 solution.append(paramNames[i]);
             } else {
-                // Pivot variable - build expression from coefficients
                 double constant = constants[i];
 
-                // Add constant term if non-zero
                 if (Math.abs(constant) > 1e-10) {
                     solution.append(String.format("%.3f", constant));
                     hasTerms = true;
                 }
 
-                // Add parameter terms
                 for (int j = 0; j < nVar; j++) {
                     if (!isPivotVar[j]) {
                         double coeff = coefficients[i].get(j);
