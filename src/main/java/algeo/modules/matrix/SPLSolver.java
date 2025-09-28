@@ -20,13 +20,23 @@ public class SPLSolver {
         // Proses Eliminasi
         int barisTerpakai = eliminasiMaju(mat, sb);
         sb.append("\n===Hasil Eliminasi Gauss===\n");
-        sb.append(tipeSolusi(mat, barisTerpakai));
+        sb.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
     public String eliminasiGaussJordan() {
-        // TODO: Implementasi metode eliminasi Gauss-Jordan
-        return "Eliminasi Gauss-Jordan belum diimplementasi.";
+        StringBuilder sb = new StringBuilder();
+        sb.append("===Eliminasi Gauss-Jordan===\n");
+
+        Matrix mat = augmented.copy();
+
+        // Proses Eliminasi
+        int barisTerpakai = eliminasiMaju(mat, sb);
+
+        eliminasiMundur(mat, barisTerpakai, sb);
+        sb.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
+        sb.append(tipeSolusiGauss(mat, barisTerpakai));
+        return sb.toString();
     }
 
     public String kaidahCramer() {
@@ -40,6 +50,35 @@ public class SPLSolver {
     }
 
     // Fungsi Bantuan
+
+    private void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
+        int nVar = mat.getKolom() - 1;
+
+        for (int i = barisTerpakai - 1; i >= 0; i--) {
+            int pivotCol = -1;
+            for (int j = 0; j < nVar; j++) {
+                if (Math.abs(mat.getElement(i, j)) > 1e-10) {
+                    pivotCol = j;
+                    break;
+                }
+            }
+            if (pivotCol == -1)
+                continue;
+
+            // hilangkan semua elemen di atas pivot
+            for (int k = i - 1; k >= 0; k--) {
+                double faktor = mat.getElement(k, pivotCol);
+                if (Math.abs(faktor) < 1e-10)
+                    continue;
+                for (int j = pivotCol; j <= nVar; j++) {
+                    mat.setElement(k, j, mat.getElement(k, j) - faktor * mat.getElement(i, j));
+                }
+                sb.append("Eliminasi baris " + (k + 1) + " menggunakan baris " + (i + 1) + ":\n");
+                sb.append(Matrix.matrixToString(mat)).append("\n");
+                sb.append("\n");
+            }
+        }
+    }
 
     private int eliminasiMaju(Matrix mat, StringBuilder sb) {
         int m = mat.getBaris();
@@ -63,6 +102,7 @@ public class SPLSolver {
                 Matrix.tukarBaris(mat, barisPivot, nBaris);
                 sb.append("Tukar baris " + (barisPivot + 1) + " dengan baris " + (nBaris + 1) + ":\n");
                 sb.append(Matrix.matrixToString(mat) + "\n");
+                sb.append("\n");
             }
 
             double nilaiPivot = mat.getElement(nBaris, col);
@@ -71,6 +111,7 @@ public class SPLSolver {
             }
             sb.append("Buat leading 1 di baris " + (nBaris + 1) + ":\n");
             sb.append(Matrix.matrixToString(mat) + "\n");
+            sb.append("\n");
 
             for (int i = nBaris + 1; i < m; i++) {
                 double faktor = mat.getElement(i, col);
@@ -88,7 +129,7 @@ public class SPLSolver {
         return nBaris;
     }
 
-    private String tipeSolusi(Matrix A, int barisTerpakai) {
+    private String tipeSolusiGauss(Matrix A, int barisTerpakai) {
         int nVar = A.getKolom() - 1;
         boolean tidakAdaSolusi = false;
         int rank = 0;
@@ -116,7 +157,7 @@ public class SPLSolver {
         } else if (rank < nVar) {
             return solusiTakHinggaGauss(A, rank);
         } else {
-            return solusiUnik(subtitusiBalik(A, barisTerpakai));
+            return solusiUnikGauss(subtitusiBalik(A, barisTerpakai));
         }
     }
 
@@ -145,7 +186,7 @@ public class SPLSolver {
         return solusi;
     }
 
-    private String solusiUnik(double[] solusi) {
+    private String solusiUnikGauss(double[] solusi) {
         StringBuilder sb = new StringBuilder("Solusi Unik:\n");
 
         for (int i = 0; i < solusi.length; i++) {
@@ -297,13 +338,14 @@ public class SPLSolver {
 class Main {
     public static void main(String[] args) {
         double[][] data = {
-                { 1, 1, -1, 2, 4 }, // persamaan 1
-                { 5, 1, 4, -1, 5 }, // persamaan 3
+                { 2, 1, -1, 8 },
+                { -3, -1, 2, -11 },
+                { -2, 1, 2, -3 }
         };
         Matrix augmentedMatrix = new Matrix(data);
         SPLSolver solver = new SPLSolver(augmentedMatrix);
 
-        String hasilGauss = solver.eliminasiGauss();
-        System.out.println(hasilGauss);
+        System.out.println(solver.eliminasiGaussJordan());
     }
+
 }
