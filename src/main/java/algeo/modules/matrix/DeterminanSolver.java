@@ -283,36 +283,36 @@ public class DeterminanSolver {
 
 }
 
-// class MainDeterminant {
-// public static void main(String[] args) {
-// // Matriks contoh 3x3
-// double[][] data = {
-// { 2, 1, 3 },
-// { 4, 1, 6 },
-// { 7, 8, 9 }
-// };
+class MainDeterminant {
+public static void main(String[] args) {
+// Matriks contoh 3x3
+double[][] data = {
+{ 2, 1, 3 },
+{ 4, 1, 6 },
+{ 7, 8, 9 }
+};
 
-// Matrix m = new Matrix(data);
+Matrix m = new Matrix(data);
 
-// // Menghitung determinan dengan ekspansi kofaktor
-// double detKofaktor = DeterminanSolver.ekspansiKofaktor(m);
-// System.out.println("Determinan (Ekspansi Kofaktor): " +
-// Matrix.formatAngka(detKofaktor));
+// Menghitung determinan dengan ekspansi kofaktor
+double detKofaktor = DeterminanSolver.ekspansiKofaktor(m);
+System.out.println("Determinan (Ekspansi Kofaktor): " +
+Matrix.formatAngka(detKofaktor));
 
-// // Menghitung determinan dengan reduksi baris / OBE
-// double detReduksi = DeterminanSolver.reduksiBaris(m);
-// System.out.println("Determinan (Reduksi Baris / OBE): " +
-// Matrix.formatAngka(detReduksi));
+// Menghitung determinan dengan reduksi baris / OBE
+double detReduksi = DeterminanSolver.reduksiBaris(m);
+System.out.println("Determinan (Reduksi Baris / OBE): " +
+Matrix.formatAngka(detReduksi));
 
-// // Test langkah lengkap (opsional)
-// DeterminanSolver.DeterminantResult langkahKofaktor =
-// DeterminanSolver.langkahEkspansiKofaktor(m);
-// System.out.println("\nLangkah Ekspansi Kofaktor:");
-// langkahKofaktor.displayLangkah();
+// Test langkah lengkap (opsional)
+DeterminanSolver.DeterminantResult langkahKofaktor =
+DeterminanSolver.langkahEkspansiKofaktor(m);
+System.out.println("\nLangkah Ekspansi Kofaktor:");
+langkahKofaktor.displayLangkah();
 
-// DeterminanSolver.DeterminantResult langkahReduksi =
-// DeterminanSolver.langkahReduksiBaris(m);
-// System.out.println("\nLangkah Reduksi Baris:");
-// langkahReduksi.displayLangkah();
-// }
-// }
+DeterminanSolver.DeterminantResult langkahReduksi =
+DeterminanSolver.langkahReduksiBaris(m);
+System.out.println("\nLangkah Reduksi Baris:");
+langkahReduksi.displayLangkah();
+}
+}
