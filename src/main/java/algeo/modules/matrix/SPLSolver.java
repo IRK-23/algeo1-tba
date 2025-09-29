@@ -4,13 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SPLSolver {
-    private Matrix augmented;
 
-    public SPLSolver(Matrix augmented) {
-        this.augmented = augmented;
-    }
-
-    public String eliminasiGauss() {
+    public static String eliminasiGauss(Matrix augmented) {
         StringBuilder sb = new StringBuilder();
         sb.append("===Eliminasi Gauss===\n");
 
@@ -23,7 +18,7 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    public String eliminasiGaussJordan() {
+    public static String eliminasiGaussJordan(Matrix augmented) {
         StringBuilder sb = new StringBuilder();
         sb.append("===Eliminasi Gauss-Jordan===\n");
 
@@ -50,7 +45,7 @@ public class SPLSolver {
 
     // Fungsi Bantuan
 
-    private void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
+    private static void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
         int nVar = mat.getKolom() - 1;
 
         for (int i = barisTerpakai - 1; i >= 0; i--) {
@@ -127,7 +122,7 @@ public class SPLSolver {
         return nBaris;
     }
 
-    private String tipeSolusiGauss(Matrix A, int barisTerpakai) {
+    private static String tipeSolusiGauss(Matrix A, int barisTerpakai) {
         int nVar = A.getKolom() - 1;
         boolean tidakAdaSolusi = false;
         int rank = 0;
@@ -184,7 +179,7 @@ public class SPLSolver {
         return solusi;
     }
 
-    private String solusiUnik(double[] solusi) {
+    private static String solusiUnik(double[] solusi) {
         StringBuilder sb = new StringBuilder("Solusi Unik:\n");
 
         for (int i = 0; i < solusi.length; i++) {
@@ -194,7 +189,7 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    private String solusiTakHingga(Matrix A, int rank) {
+    private static String solusiTakHingga(Matrix A, int rank) {
         int nVar = A.getKolom() - 1;
         StringBuilder sb = new StringBuilder("Solusi Tak Hingga:\n");
         boolean[] isPivotVar = new boolean[nVar];
@@ -319,16 +314,16 @@ public class SPLSolver {
 }
 
 // class Main {
-// public static void main(String[] args) {
-// double[][] data = {
-// { 2, 1, -1, 8 },
-// { -3, -1, 2, -11 },
-// { -2, 1, 2, -3 }
-// };
-// Matrix augmentedMatrix = new Matrix(data);
-// SPLSolver solver = new SPLSolver(augmentedMatrix);
+//     public static void main(String[] args) {
+//         double[][] data = {
+//                 { 2, 1, -1, 8 },
+//                 { -3, -1, 2, -11 },
+//                 { -2, 1, 2, -3 }
+//         };
+//         Matrix augmentedMatrix = new Matrix(data);
+//         SPLSolver solver = new SPLSolver();
 
-// System.out.println(solver.eliminasiGaussJordan());
-// }
+//         System.out.println(SPLSolver.eliminasiGaussJordan(augmentedMatrix));
+//     }
 
 // }

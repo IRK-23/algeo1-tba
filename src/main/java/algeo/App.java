@@ -1,14 +1,96 @@
 package algeo;
 
-import algeo.modules.ModuleContoh;
+import java.util.Scanner;
+import algeo.modules.*;
+import algeo.modules.matrix.*;
 
 public class App {
     public static void main(String[] args) {
-        ModuleContoh m = new ModuleContoh();
-        
-        System.out.println("Hai");
-        m.halo();
-    }    
+        Scanner sc = new Scanner(System.in); // cuma sekali buat semua input
+
+        while (true) {
+            try {
+                System.out.println("=== TBA System ===");
+                System.out.println("Pilih modul yang ingin digunakan:");
+                System.out.println("1. SPL (Sistem Persamaan Linear)");
+                System.out.println("2. Determinan");
+                System.out.println("3. Matriks Balikan");
+                System.out.println("4. Interpolasi");
+                System.out.println("5. Regresi Linier Berganda");
+                System.out.println("6. Keluar");
+                System.out.print("Masukkan perintah: ");
+
+                if (!sc.hasNextLine()) {
+                    System.out.println("Input tertutup. Keluar dari program.");
+                    break;
+                }
+                String command = sc.nextLine().trim();
+
+                if (command.equalsIgnoreCase("1") || command.equalsIgnoreCase("SPL")) {
+                    System.out.println("=== Modul SPL ===");
+                    System.out.println("Pilih metode penyelesaian SPL:");
+                    System.out.println("1. Metode Eliminasi Gauss");
+                    System.out.println("2. Metode Eliminasi Gauss-Jordan");
+                    System.out.println("3. Metode Cramer");
+                    System.out.println("4. Metode Matriks Balikan");
+                    System.out.print("Masukkan Tipe SPL: ");
+
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+                    String splType = sc.nextLine().trim();
+
+                    if (splType.equals("1")) {
+
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        System.out.println(SPLSolver.eliminasiGauss(augmented));
+
+                    } else if (splType.equals("2")) {
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        System.out.println(SPLSolver.eliminasiGaussJordan(augmented));
+
+                    } else if (splType.equals("3")) {
+                        System.out.println("Metode Cramer dipilih.");
+
+                    } else if (splType.equals("4")) {
+                        System.out.println("Metode Matriks Balikan dipilih.");
+
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
+
+                } else if (command.equals("2")) {
+                    System.out.println("Modul Determinan dipilih.");
+                } else if (command.equals("3")) {
+                    System.out.println("Modul Matriks Balikan dipilih.");
+                } else if (command.equals("4")) {
+                    System.out.println("Modul Interpolasi dipilih.");
+                } else if (command.equals("5")) {
+                    System.out.println("Modul Regresi Linier Berganda dipilih.");
+                } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
+                    System.out.println("Keluar dari TBA System.");
+                    break;
+                } else {
+                    System.out.println("Perintah tidak valid. Silakan coba lagi.");
+                }
+                System.out.println();
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+                break;
+            }
+        }
+        sc.close();
+    }
 }
 
 // ====== MAIN GUI EXAMPLE ======
@@ -20,19 +102,19 @@ public class App {
 // import javafx.stage.Stage;
 // public class App extends Application {
 
-//     @Override
-//     public void start(Stage stage) {
-//         ModuleContoh m = new ModuleContoh();
+// @Override
+// public void start(Stage stage) {
+// ModuleContoh m = new ModuleContoh();
 
-//         Label label = new Label("Hello JavaFX from Algeo 1!");
-//         Scene scene = new Scene(label, 300, 200);
+// Label label = new Label("Hello JavaFX from Algeo 1!");
+// Scene scene = new Scene(label, 300, 200);
 
-//         stage.setTitle("Matrix Calculator");
-//         stage.setScene(scene);
-//         stage.show();
-//     }
+// stage.setTitle("Matrix Calculator");
+// stage.setScene(scene);
+// stage.show();
+// }
 
-//     public static void main(String[] args) {
-//         launch(args);
-//     }
+// public static void main(String[] args) {
+// launch(args);
+// }
 // }
