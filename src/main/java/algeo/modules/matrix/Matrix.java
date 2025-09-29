@@ -99,10 +99,23 @@ public class Matrix {
         StringBuilder sb = new StringBuilder();
         int baris = matrix.getBaris();
         int kolom = matrix.getKolom();
+        int [] lebarKol = new int [kolom];
+
+        for (int i = 0; i < kolom ; i ++){
+            int max = 0;
+            for (int j = 0 ; j < baris ; j++){
+                int len = formatAngka(matrix.getElement(j,i)).length();
+                if (len > max){
+                    max = len;
+                }
+            }
+            lebarKol[i] = max;
+        }
+
         for (int i = 0; i < baris; i++) {
             sb.append("[ ");
             for (int j = 0; j < kolom; j++) {
-                sb.append(String.format("%8s", formatAngka(matrix.getElement(i, j))));
+                sb.append(String.format("%" + lebarKol[j] + "s", formatAngka(matrix.getElement(i, j))));
                 if (j < kolom - 1)
                     sb.append(" ");
             }

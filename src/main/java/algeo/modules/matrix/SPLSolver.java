@@ -3,6 +3,8 @@ package algeo.modules.matrix;
 import java.util.HashMap;
 import java.util.Map;
 
+import algeo.modules.matrix.DeterminanSolver.DeterminantResult;
+
 public class SPLSolver {
     private Matrix augmented;
 
@@ -38,9 +40,73 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    public String kaidahCramer() {
-        // TODO: Implementasi metode Cramer
-        return "Kaidah Cramer belum diimplementasi.";
+    public String kaidahCramer(Matrix augmented, boolean useKofaktor) {
+        StringBuilder langkah = new StringBuilder();
+
+        langkah.append("=== METODE KAIDAH CRAMER === \n");
+        int m = augmented.getBaris();
+        int n = augmented.getKolom() - 1;
+        if (m != n) {
+            throw new IllegalArgumentException("Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
+        }
+
+        Matrix A = new Matrix(m,n);
+        Matrix B = new Matrix(m,1);
+        
+        for (int i = 0; i < m; i++){
+            for (int j = 0; j < n; j++){
+                A.setElement(i, j, augmented.getElement(i, j));
+            }
+            B.setElement(i, 0, augmented.getElement(i, n));
+        }
+
+        langkah.append("Matriks A:\n").append(Matrix.matrixToString(A)).append("\n");
+        langkah.append("Matriks B:\n").append(Matrix.matrixToString(B)).append("\n");
+
+        DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A) : DeterminanSolver.langkahReduksiBaris(A);
+        for (String step : detARes.getLangkah()) {
+            langkah.append(step).append("\n");
+        }
+
+        double detA = detARes.getValue();
+        langkah.append("Determinan matriks A = ").append(Matrix.formatAngka(detA)).append("\n\n");
+
+        if (Math.abs(detA) < 1e-10) {
+            langkah.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
+            return langkah.toString();
+        }
+
+        for (int i = 0 ; i < n ; i++){
+            Matrix sub = new Matrix(m,n);
+            for (int j = 0 ; j < n ; j++){
+                for (int k = 0 ; k < n ; k++){
+                    if (k == i){
+                        sub.setElement(j, k, B.getElement(j, 0));
+                    } else {
+                        sub.setElement(j, k, A.getElement(j, k));
+                    }
+                }
+            }
+
+            langkah.append("=== Matriks A").append(i+1).append(" (kolom ").append(i+1)
+                .append(" diganti dengan matriks B) === \n");
+            langkah.append(Matrix.matrixToString(sub)).append("\n");
+
+            DeterminantResult detSubRes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(sub) : DeterminanSolver.langkahReduksiBaris(sub);
+            for (String step : detSubRes.getLangkah()) {
+                langkah.append(step).append("\n");
+            }
+
+            double detSub = detSubRes.getValue();
+            langkah.append("det(A").append(i+1).append(") = ").append(Matrix.formatAngka(detSub)).append("\n");
+
+            double xi = detSub / detA;
+            langkah.append("x").append(i+1).append(" = det(A").append(i+1).append(") / det(A) = ")
+                .append(Matrix.formatAngka(xi)).append("\n\n");
+        }
+
+        return langkah.toString();
+
     }
 
     public String metodeMatriksBalikan() {
@@ -316,19 +382,43 @@ public class SPLSolver {
 
         return sb.toString();
     }
+
+    public Matrix getSubMatrix(int kolGanti, Matrix A) {
+        int n = A.getBaris();
+        Matrix sub = new Matrix(n, n);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (j == kolGanti) {
+                    sub.setElement(i, j, A.getElement(i, A.getKolom() - 1));
+                } else {
+                    sub.setElement(i, j, A.getElement(i, j));
+                }
+            }
+        }
+        return sub;
+    }
 }
 
 class Main {
     public static void main(String[] args) {
+        // Matriks augmented SPL (contoh 3x3)
         double[][] data = {
                 { 2, 1, -1, 8 },
                 { -3, -1, 2, -11 },
                 { -2, 1, 2, -3 }
         };
         Matrix augmentedMatrix = new Matrix(data);
+
         SPLSolver solver = new SPLSolver(augmentedMatrix);
 
-        System.out.println(solver.eliminasiGaussJordan());
-    }
+        // Contoh 1: Menggunakan ekspansi kofaktor
+        System.out.println("=== Kaidah Cramer (Ekspansi Kofaktor) ===\n");
+        String hasilCramerEkspansi = solver.kaidahCramer(augmentedMatrix, true);
+        System.out.println(hasilCramerEkspansi);
 
+        // Contoh 2: Menggunakan reduksi baris
+        System.out.println("=== Kaidah Cramer (Reduksi Baris) ===\n");
+        String hasilCramerReduksi = solver.kaidahCramer(augmentedMatrix, false);
+        System.out.println(hasilCramerReduksi);
+    }
 }
