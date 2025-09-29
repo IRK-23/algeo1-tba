@@ -14,7 +14,7 @@ public class App {
                 System.out.println("Pilih modul yang ingin digunakan:");
                 System.out.println("1. SPL (Sistem Persamaan Linear)");
                 System.out.println("2. Determinan");
-                System.out.println("3. Matriks Balikan");
+                System.out.println("3. Inverse Matriks");
                 System.out.println("4. Interpolasi");
                 System.out.println("5. Regresi Linier Berganda");
                 System.out.println("6. Keluar");
@@ -69,14 +69,45 @@ public class App {
                         continue;
                     }
 
-                } else if (command.equals("2")) {
-                    System.out.println("Modul Determinan dipilih.");
-                } else if (command.equals("3")) {
-                    System.out.println("Modul Matriks Balikan dipilih.");
-                } else if (command.equals("4")) {
-                    System.out.println("Modul Interpolasi dipilih.");
-                } else if (command.equals("5")) {
-                    System.out.println("Modul Regresi Linier Berganda dipilih.");
+                } else if (command.equals("2") || command.equalsIgnoreCase("Determinan")) {
+                    System.out.println("=== Modul Determinan ===");
+                    System.out.println("Pilih metode penyelesaian Determinan:");
+                    System.out.println("1. Metode Reduksi Baris");
+                    System.out.println("2. Metode Ekspansi Kofaktor");
+                    System.out.print("Masukkan Tipe Determinan: ");
+
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+
+                    String detType = sc.nextLine().trim();
+                    if (detType.equals("1")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahReduksiBaris(A);
+                        result.displayLangkah();
+                    } else if (detType.equals("2")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahEkspansiKofaktor(A);
+                        result.displayLangkah();
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
+                } else if (command.equals("3") || command.equalsIgnoreCase("Inverse")) {
+                    System.out.println("=== Modul Inverse Matriks ===");
+                } else if (command.equals("4") || command.equalsIgnoreCase("Interpolasi")) {
+                    System.out.println("=== Modul Interpolasi ===");
+                } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
+                    System.out.println("=== Modul Regresi Linier Berganda ===");
                 } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
                     System.out.println("Keluar dari TBA System.");
                     break;
