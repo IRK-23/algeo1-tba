@@ -1,13 +1,318 @@
 package algeo.modules.matrix;
 
+import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
+
 public class DeterminanSolver {
-    public double determinanEkspansiKofaktor() {
-        // TODO: Implementasi determinan
-        throw new UnsupportedOperationException("Determinant Ekspansi Kofaktor belum diimplementasi.");
+
+    public static double ekspansiKofaktor(Matrix matrix) {
+        if (matrix.getBaris() != matrix.getKolom()) {
+            throw new IllegalArgumentException(
+                    "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
+        }
+        return rekursifKofaktor(matrix);
     }
 
-    public double determinanReduksiBaris() {
-        // TODO: Implementasi determinan
-        throw new UnsupportedOperationException("Determinant Reduksi Baris belum diimplementasi.");
+    public static double reduksiBaris(Matrix matrix) {
+        if (matrix.getBaris() != matrix.getKolom()) {
+            throw new IllegalArgumentException(
+                    "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
+        }
+
+        int n = matrix.getBaris();
+        Matrix copy = matrix.copy();
+        double det = 1;
+
+        for (int i = 0; i < n; i++) {
+            int pivotRow = Matrix.cariPivotBaris(copy, i);
+
+            if (copy.getElement(pivotRow, i) == 0) {
+                return 0;
+            }
+
+            if (pivotRow != i) {
+                Matrix.tukarBaris(copy, i, pivotRow);
+                det *= -1;
+            }
+
+            double pivot = copy.getElement(i, i);
+
+            for (int j = i + 1; j < n; j++) {
+                double faktor = copy.getElement(j, i) / pivot;
+                for (int k = i; k < n; k++) {
+                    double value = copy.getElement(j, k) - faktor * copy.getElement(i, k);
+                    copy.setElement(j, k, value);
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            det *= copy.getElement(i, i);
+        }
+        return det;
     }
+
+    public static DeterminantResult langkahEkspansiKofaktor(Matrix matrix) {
+        if (matrix.getBaris() != matrix.getKolom()) {
+            throw new IllegalArgumentException(
+                    "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
+        }
+
+        List<String> langkah = new ArrayList<>();
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE EKSPANSI KOFAKTOR ===");
+        langkah.add("Matriks awal (" + matrix.getBaris() + "x" + matrix.getKolom() + "):");
+        langkah.add(Matrix.matrixToString(matrix));
+        langkah.add("");
+
+        double hasil = langkahRekursifKofaktor(matrix, 0, langkah);
+        langkah.add("");
+        langkah.add("=== HASIL DETERMINAN ===");
+        langkah.add("Determinan = " + Matrix.formatAngka(hasil));
+
+        return new DeterminantResult(hasil, langkah);
+    }
+
+    public static DeterminantResult langkahReduksiBaris(Matrix matrix) {
+        if (matrix.getBaris() != matrix.getKolom()) {
+            throw new IllegalArgumentException(
+                    "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
+        }
+
+        int n = matrix.getBaris();
+        Matrix copy = matrix.copy();
+        double det = 1;
+        List<String> langkah = new ArrayList<>();
+
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE REDUKSI BARIS / OBE ===");
+        langkah.add("Matriks awal (" + copy.getBaris() + "x" + copy.getKolom() + "):");
+        langkah.add(Matrix.matrixToString(copy));
+        langkah.add("");
+
+        for (int i = 0; i < n; i++) {
+            langkah.add("--- Langkah ke-" + (i + 1) + " ---");
+
+            int pivotRow = Matrix.cariPivotBaris(copy, i);
+
+            if (copy.getElement(pivotRow, i) == 0) {
+                langkah.add("Pivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
+                det = 0;
+                return new DeterminantResult(det, langkah);
+            }
+
+            if (pivotRow != i) {
+                Matrix.tukarBaris(copy, i, pivotRow);
+                det *= -1;
+                langkah.add("Tukar baris " + (i + 1) + " dengan baris " + (pivotRow + 1) + ":");
+                langkah.add(Matrix.matrixToString(copy));
+                langkah.add("");
+            }
+
+            double pivot = copy.getElement(i, i);
+            det *= pivot;
+            langkah.add("Pivot pada posisi [" + (i + 1) + "," + (i + 1) + "] = " + Matrix.formatAngka(pivot));
+            langkah.add("Determinan sementara = " + Matrix.formatAngka(det));
+            langkah.add("");
+
+            boolean hasElimination = false;
+            Matrix preElim = copy.copy();
+
+            for (int j = i + 1; j < n; j++) {
+                if (copy.getElement(j, i) != 0) {
+                    if (!hasElimination) {
+                        langkah.add("Matriks sebelum dieliminasi:");
+                        langkah.add(Matrix.matrixToString(preElim));
+                        hasElimination = true;
+                    }
+                    double faktor = copy.getElement(j, i) / pivot;
+                    langkah.add("Operasi: R" + (j + 1) + " = R" + (j + 1) + " - " +
+                            Matrix.formatAngka(faktor) + "R" + (i + 1));
+
+                    StringBuilder detail = new StringBuilder("Detail: ");
+                    for (int k = 0; k < n; k++) {
+                        double original = copy.getElement(j, k);
+                        double pivotElement = copy.getElement(i, k);
+                        double value = original - faktor * pivotElement;
+
+                        if (k > 0)
+                            detail.append(", ");
+                        detail.append(Matrix.formatAngka(original));
+                        if (pivotElement != 0) {
+                            detail.append(" - ").append(Matrix.formatAngka(faktor))
+                                    .append(Matrix.formatAngka(pivotElement))
+                                    .append(" = ").append(Matrix.formatAngka(value));
+                        } else {
+                            detail.append(" = ").append(Matrix.formatAngka(value));
+                        }
+
+                        copy.setElement(j, k, value);
+                    }
+                    detail.append(" ]");
+                    langkah.add(detail.toString());
+                    langkah.add("");
+                }
+            }
+
+            if (hasElimination) {
+                langkah.add("Hasil setelah eliminasi:");
+                langkah.add(Matrix.matrixToString(copy));
+                langkah.add("");
+            } else {
+                langkah.add("Tidak perlu eliminasi");
+                langkah.add("");
+            }
+        }
+
+        langkah.add("=== HASIL DETERMINAN ===");
+        langkah.add("Matriks segitiga atas:");
+        langkah.add(Matrix.matrixToString(copy));
+        langkah.add("Determinan = perkalian elemen diagonal utama = " + Matrix.formatAngka(det));
+
+        return new DeterminantResult(det, langkah);
+    }
+
+    // Fungsi Pembantu
+    private static double rekursifKofaktor(Matrix matrix) {
+        int n = matrix.getBaris();
+        if (n == 1)
+            return matrix.getElement(0, 0);
+        if (n == 2) {
+            return matrix.getElement(0, 0) * matrix.getElement(1, 1)
+                    - matrix.getElement(0, 1) * matrix.getElement(1, 0);
+        }
+
+        double det = 0;
+        for (int i = 0; i < n; i++) {
+            double elmt = matrix.getElement(0, i);
+            if (elmt != 0) {
+                Matrix minor = getMinor(matrix, 0, i);
+                int sign = (i % 2 == 0) ? 1 : -1;
+                det += sign * elmt * rekursifKofaktor(minor);
+            }
+        }
+        return det;
+    }
+
+    private static double langkahRekursifKofaktor(Matrix matrix, int level, List<String> langkah) {
+        int n = matrix.getBaris();
+        String indent = "  ".repeat(level);
+        if (n == 1) {
+            double det = matrix.getElement(0, 0);
+            langkah.add(indent + "Matriks 1x1, determinan = " + Matrix.formatAngka(det));
+            return det;
+        }
+
+        if (n == 2) {
+            double det = matrix.getElement(0, 0) * matrix.getElement(1, 1)
+                    - matrix.getElement(0, 1) * matrix.getElement(1, 0);
+            langkah.add(indent + "Matriks 2x2:");
+            langkah.add(indent + Matrix.matrixToString(matrix));
+            langkah.add(indent + "determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
+                    + Matrix.formatAngka(matrix.getElement(1, 1)) + ") - ("
+                    + Matrix.formatAngka(matrix.getElement(0, 1)) + ")x(" + Matrix.formatAngka(matrix.getElement(1, 0))
+                    + ") = "
+                    + Matrix.formatAngka(det));
+            return det;
+        }
+
+        double det = 0;
+        langkah.add(indent + "Ekspansi sepanjang baris 1:");
+        for (int i = 0; i < n; i++) {
+            double elmt = matrix.getElement(0, i);
+            if (elmt != 0) {
+                Matrix minor = getMinor(matrix, 0, i);
+                int sign = (i % 2 == 0) ? 1 : -1;
+
+                langkah.add(indent + "Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
+                langkah.add(indent + "Minor M1" + (i + 1) + ":");
+                langkah.add(indent + Matrix.matrixToString(minor));
+
+                double minorDet = langkahRekursifKofaktor(minor, level + 1, langkah);
+                double kofaktor = sign * elmt * minorDet;
+
+                langkah.add(indent + "Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
+                        + " x " + Matrix.formatAngka(minorDet) + " = " + Matrix.formatAngka(kofaktor));
+                det += kofaktor;
+            }
+        }
+        return det;
+    }
+
+    private static Matrix getMinor(Matrix matrix, int row, int col) {
+        int n = matrix.getBaris();
+        Matrix minor = new Matrix(n - 1, n - 1);
+        int r = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (i == row)
+                continue;
+            int c = 0;
+            for (int j = 0; j < n; j++) {
+                if (j == col)
+                    continue;
+                minor.setElement(r, c, matrix.getElement(i, j));
+                c++;
+            }
+            r++;
+        }
+        return minor;
+    }
+
+    public static class DeterminantResult {
+        private double value;
+        private List<String> langkah;
+
+        public DeterminantResult(double value, List<String> langkah) {
+            this.value = value;
+            this.langkah = new ArrayList<>(langkah);
+        }
+
+        public double getValue() {
+            return value;
+        }
+
+        public List<String> getLangkah() {
+            return new ArrayList<>(langkah);
+        }
+
+        public void displayLangkah() {
+            for (String step : langkah) {
+                System.out.println(step);
+            }
+        }
+    }
+
 }
+
+// class MainDeterminant {
+// public static void main(String[] args) {
+// // Matriks contoh 3x3
+// double[][] data = {
+// { 2, 1, 3 },
+// { 4, 1, 6 },
+// { 7, 8, 9 }
+// };
+
+// Matrix m = new Matrix(data);
+
+// // Menghitung determinan dengan ekspansi kofaktor
+// double detKofaktor = DeterminanSolver.ekspansiKofaktor(m);
+// System.out.println("Determinan (Ekspansi Kofaktor): " +
+// Matrix.formatAngka(detKofaktor));
+
+// // Menghitung determinan dengan reduksi baris / OBE
+// double detReduksi = DeterminanSolver.reduksiBaris(m);
+// System.out.println("Determinan (Reduksi Baris / OBE): " +
+// Matrix.formatAngka(detReduksi));
+
+// // Test langkah lengkap (opsional)
+// DeterminanSolver.DeterminantResult langkahKofaktor =
+// DeterminanSolver.langkahEkspansiKofaktor(m);
+// System.out.println("\nLangkah Ekspansi Kofaktor:");
+// langkahKofaktor.displayLangkah();
+
+// DeterminanSolver.DeterminantResult langkahReduksi =
+// DeterminanSolver.langkahReduksiBaris(m);
+// System.out.println("\nLangkah Reduksi Baris:");
+// langkahReduksi.displayLangkah();
+// }
+// }
