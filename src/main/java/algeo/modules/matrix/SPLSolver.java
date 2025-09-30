@@ -34,21 +34,22 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    public String kaidahCramer(Matrix augmented, boolean useKofaktor) {
+    public static String kaidahCramer(Matrix augmented, boolean useKofaktor) {
         StringBuilder langkah = new StringBuilder();
 
         langkah.append("=== METODE KAIDAH CRAMER === \n");
         int m = augmented.getBaris();
         int n = augmented.getKolom() - 1;
         if (m != n) {
-            throw new IllegalArgumentException("Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
+            throw new IllegalArgumentException(
+                    "Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
         }
 
-        Matrix A = new Matrix(m,n);
-        Matrix B = new Matrix(m,1);
-        
-        for (int i = 0; i < m; i++){
-            for (int j = 0; j < n; j++){
+        Matrix A = new Matrix(m, n);
+        Matrix B = new Matrix(m, 1);
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
                 A.setElement(i, j, augmented.getElement(i, j));
             }
             B.setElement(i, 0, augmented.getElement(i, n));
@@ -57,7 +58,8 @@ public class SPLSolver {
         langkah.append("Matriks A:\n").append(Matrix.matrixToString(A)).append("\n");
         langkah.append("Matriks B:\n").append(Matrix.matrixToString(B)).append("\n");
 
-        DeterminanSolver.DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A) : DeterminanSolver.langkahReduksiBaris(A);
+        DeterminanSolver.DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A)
+                : DeterminanSolver.langkahReduksiBaris(A);
         for (String step : detARes.getLangkah()) {
             langkah.append(step).append("\n");
         }
@@ -70,11 +72,12 @@ public class SPLSolver {
             return langkah.toString();
         }
 
-        for (int i = 0 ; i < n ; i++){
-            Matrix sub = new Matrix(m,n);
-            for (int j = 0 ; j < n ; j++){
-                for (int k = 0 ; k < n ; k++){
-                    if (k == i){
+        double[] xi = new double[n];
+        for (int i = 0; i < n; i++) {
+            Matrix sub = new Matrix(m, n);
+            for (int j = 0; j < n; j++) {
+                for (int k = 0; k < n; k++) {
+                    if (k == i) {
                         sub.setElement(j, k, B.getElement(j, 0));
                     } else {
                         sub.setElement(j, k, A.getElement(j, k));
@@ -82,23 +85,25 @@ public class SPLSolver {
                 }
             }
 
-            langkah.append("=== Matriks A").append(i+1).append(" (kolom ").append(i+1)
-                .append(" diganti dengan matriks B) === \n");
+            langkah.append("=== Matriks A").append(i + 1).append(" (kolom ").append(i + 1)
+                    .append(" diganti dengan matriks B) === \n");
             langkah.append(Matrix.matrixToString(sub)).append("\n");
 
-            DeterminanSolver.DeterminantResult detSubRes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(sub) : DeterminanSolver.langkahReduksiBaris(sub);
+            DeterminanSolver.DeterminantResult detSubRes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(sub)
+                    : DeterminanSolver.langkahReduksiBaris(sub);
             for (String step : detSubRes.getLangkah()) {
                 langkah.append(step).append("\n");
             }
 
             double detSub = detSubRes.getValue();
-            langkah.append("det(A").append(i+1).append(") = ").append(Matrix.formatAngka(detSub)).append("\n");
+            langkah.append("det(A").append(i + 1).append(") = ").append(Matrix.formatAngka(detSub)).append("\n");
 
-            double xi = detSub / detA;
-            langkah.append("x").append(i+1).append(" = det(A").append(i+1).append(") / det(A) = ")
-                .append(Matrix.formatAngka(xi)).append("\n\n");
+            xi[i] = detSub / detA;
         }
-
+        for (int i = 0; i < n; i++) {
+            langkah.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
+                    .append(Matrix.formatAngka(xi[i])).append("\n");
+        }
         return langkah.toString();
 
     }
@@ -106,7 +111,7 @@ public class SPLSolver {
     public static void metodeMatriksBalikan(Matrix M) {
         int n = M.getBaris();
         int m = M.getKolom();
-        if (m-1 != n){
+        if (m - 1 != n) {
             throw new IllegalArgumentException("Matrix harus berukuran (N x N+1).");
         }
 
@@ -116,14 +121,13 @@ public class SPLSolver {
         String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + x + "})", "$1  |");
         System.out.println(formatted);
 
-        Matrix matrixA = new Matrix(n, m-1);
-        Matrix matrixb = new Matrix (n, 1);
-        for (int i = 0 ; i < n ; i++){
-            for (int j = 0 ; j < m ; j++){
-                if (j < m-1){
+        Matrix matrixA = new Matrix(n, m - 1);
+        Matrix matrixb = new Matrix(n, 1);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (j < m - 1) {
                     matrixA.setElement(i, j, M.getElement(i, j));
-                }
-                else{
+                } else {
                     matrixb.setElement(i, 0, M.getElement(i, j));
                 }
             }
@@ -135,18 +139,18 @@ public class SPLSolver {
         System.out.println(Matrix.matrixToString(inversA));
 
         System.out.println("Mencari nilai x dengan x = Invers Matriks A * b");
-        Matrix result = new Matrix (n, 1);
-        for (int i = 0 ; i < n ; i++){
+        Matrix result = new Matrix(n, 1);
+        for (int i = 0; i < n; i++) {
             double sum = 0;
-            for (int j = 0 ; j < n ; j++){
+            for (int j = 0; j < n; j++) {
                 sum += inversA.getElement(i, j) * matrixb.getElement(j, 0);
             }
             result.setElement(i, 0, sum);
         }
 
         System.out.println("Hasil Metode Matriks Balikan:");
-        for (int i = 0 ; i < n ; i++){
-            System.out.println("x" + (i+1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+        for (int i = 0; i < n; i++) {
+            System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
         }
     }
 
@@ -421,16 +425,16 @@ public class SPLSolver {
 }
 
 // class Main {
-//     public static void main(String[] args) {
-//         double[][] data = {
-//                 { 2, 1, -1, 8 },
-//                 { -3, -1, 2, -11 },
-//                 { -2, 1, 2, -3 }
-//         };
-//         Matrix augmentedMatrix = new Matrix(data);
-//         SPLSolver solver = new SPLSolver();
+// public static void main(String[] args) {
+// double[][] data = {
+// { 2, 1, -1, 8 },
+// { -3, -1, 2, -11 },
+// { -2, 1, 2, -3 }
+// };
+// Matrix augmentedMatrix = new Matrix(data);
+// SPLSolver solver = new SPLSolver();
 
-//         System.out.println(SPLSolver.eliminasiGaussJordan(augmentedMatrix));
-//     }
+// System.out.println(SPLSolver.eliminasiGaussJordan(augmentedMatrix));
+// }
 
 // }

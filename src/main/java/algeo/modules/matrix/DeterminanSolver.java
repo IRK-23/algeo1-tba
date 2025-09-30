@@ -1,6 +1,5 @@
 package algeo.modules.matrix;
 
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 

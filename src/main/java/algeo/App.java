@@ -60,6 +60,36 @@ public class App {
 
                     } else if (splType.equals("3")) {
                         System.out.println("Metode Cramer dipilih.");
+                        System.out.println("Pilih metode pencarian determinan: ");
+                        System.out.println("1. Metode Reduksi Baris");
+                        System.out.println("2. Metode Ekspansi Kofaktor");
+                        System.out.print("Masukkan Tipe Determinan: ");
+                        if (!sc.hasNextLine()) {
+                            System.out.println("Input tertutup. Kembali ke menu utama.");
+                            continue;
+                        }
+                        String detType = sc.nextLine().trim();
+                        if (!detType.equals("1") && !detType.equals("2")) {
+                            System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                            continue;
+                        }
+                        ;
+                        boolean proceed;
+                        if (detType.equals("1")) {
+                            System.out.println("Metode Reduksi Baris dipilih untuk pencarian determinan.");
+                            proceed = false;
+                        } else {
+                            System.out.println("Metode Ekspansi Kofaktor dipilih untuk pencarian determinan.");
+                            proceed = true;
+                        }
+
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+
+                        System.out.println(SPLSolver.kaidahCramer(augmented, proceed));
 
                     } else if (splType.equals("4")) {
                         System.out.println("Metode Matriks Balikan dipilih.");
@@ -149,6 +179,50 @@ public class App {
                     }
                 } else if (command.equals("4") || command.equalsIgnoreCase("Interpolasi")) {
                     System.out.println("=== Modul Interpolasi ===");
+                    System.out.println("Pilih metode penyelesaian Interpolasi:");
+                    System.out.println("1. Metode Interpolasi Polinom");
+                    System.out.println("2. Metode Berzier Kubik (Coming Soon)");
+                    System.out.print("Masukkan Tipe Interpolasi: ");
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+                    String interpType = sc.nextLine().trim();
+                    if (interpType.equals("1")) {
+                        Matrix A = Input.inputInterpolasi(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+
+                        InterpolasiSolver solver = new InterpolasiSolver(A);
+                        double[] koefisien = solver.interpolasiPolinom();
+
+                        while (true) {
+                            try {
+                                System.out.print(
+                                        "Masukkan nilai x untuk evaluasi polinom (atau ketik 'exit' untuk kembali): ");
+                                if (!sc.hasNextLine()) {
+                                    System.out.println("Input tertutup. Kembali ke menu utama.");
+                                    break;
+                                }
+                                String line = sc.nextLine().trim();
+                                if (line.equalsIgnoreCase("exit")) {
+                                    break;
+                                }
+                                double x = Double.parseDouble(line);
+                                System.out.println(InterpolasiSolver.evaluasiPolinom(koefisien, x));
+                            } catch (Exception e) {
+                                System.out.println("Input tidak valid. Silakan coba lagi.");
+                            }
+                        }
+                    } else if (interpType.equals("2")) {
+                        System.out.println("Metode Berzier Kubik belum tersedia. Kembali ke menu utama.");
+                        continue;
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
                 } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
                     System.out.println("=== Modul Regresi Linier Berganda ===");
                 } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
@@ -166,6 +240,7 @@ public class App {
         sc.close();
     }
 }
+
 // ====== MAIN GUI EXAMPLE ======
 // Be sure to uncoment the section below and follow the steps written in README
 

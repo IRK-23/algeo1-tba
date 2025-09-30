@@ -1,7 +1,5 @@
 package algeo.modules.matrix;
 
-import java.util.Scanner;
-
 public class InterpolasiSolver {
     private Matrix polinomial;
 
