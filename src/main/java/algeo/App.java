@@ -63,6 +63,12 @@ public class App {
 
                     } else if (splType.equals("4")) {
                         System.out.println("Metode Matriks Balikan dipilih.");
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        SPLSolver.metodeMatriksBalikan(augmented);
 
                     } else {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
@@ -104,6 +110,43 @@ public class App {
                     }
                 } else if (command.equals("3") || command.equalsIgnoreCase("Inverse")) {
                     System.out.println("=== Modul Inverse Matriks ===");
+                    System.out.println("Pilih metode penyelesaian Invers:");
+                    System.out.println("1. Metode Augment");
+                    System.out.println("2. Metode Adjoin");
+                    System.out.print("Masukkan Tipe Invers: ");
+
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+
+                    String detType = sc.nextLine().trim();
+                    if (detType.equals("1")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        Matrix result = InverseSolver.inverseMetodeAugment(A);
+                        if (result != null) {
+                            System.out.println("\nMatriks Hasil Invers:");
+                            System.out.println(Matrix.matrixToString(result));
+                        }
+                    } else if (detType.equals("2")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        Matrix result = InverseSolver.inverseMetodeAdjoin(A);
+                        if (result != null) {
+                            System.out.println("\nMatriks Hasil Invers:");
+                            System.out.println(Matrix.matrixToString(result));
+                        }
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
                 } else if (command.equals("4") || command.equalsIgnoreCase("Interpolasi")) {
                     System.out.println("=== Modul Interpolasi ===");
                 } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
