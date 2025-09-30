@@ -1,16 +1,29 @@
 package algeo;
 
-import algeo.modules.ModuleContoh;
+// import algeo.modules.ModuleContoh;
+import algeo.modules.matrix.*;
 
 public class App {
     public static void main(String[] args) {
-        ModuleContoh m = new ModuleContoh();
+        System.out.println("=== Menghitung Invers Matriks ===");
         
-        System.out.println("Hai");
-        m.halo();
-    }    
-}
+        // Buat matriks input (pastikan punya invers)
+        double[][] data = { {1, 2, 4}, {2, 5, 7}, {4, 3, 2} };
+        Matrix matriksA = new Matrix(data);
 
+        System.out.println("Matriks Input:");
+        System.out.println(Matrix.matrixToString(matriksA));
+
+        // Panggil method dari InverseSolver
+        Matrix hasilInvers = InverseSolver.inverseMetodeAdjoin(matriksA);
+
+        // PENTING: Cek apakah hasilnya null (artinya gagal)
+        if (hasilInvers != null) {
+            System.out.println("\nMatriks Hasil Invers:");
+            System.out.println(Matrix.matrixToString(hasilInvers));
+        }
+    }
+}
 // ====== MAIN GUI EXAMPLE ======
 // Be sure to uncoment the section below and follow the steps written in README
 

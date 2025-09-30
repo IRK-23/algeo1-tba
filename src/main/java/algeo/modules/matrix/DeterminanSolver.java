@@ -171,7 +171,7 @@ public class DeterminanSolver {
     }
 
     // Fungsi Pembantu
-    private static double rekursifKofaktor(Matrix matrix) {
+    public static double rekursifKofaktor(Matrix matrix) {
         int n = matrix.getBaris();
         if (n == 1)
             return matrix.getElement(0, 0);

@@ -1,7 +1,9 @@
 package algeo.modules.matrix;
 
+import java.util.Locale;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 
 public class Matrix {
     // Attribute
@@ -117,10 +119,13 @@ public class Matrix {
         if (Math.abs(angka) < 1e-10)
             angka = 0;
 
+        Locale locale = Locale.US;    
+
         if (angka % 1 == 0) {
-            return String.format("%.0f", angka);
+            return String.format(locale, "%.0f", angka);
         } else {
-            DecimalFormat df = new DecimalFormat("#.###");
+            DecimalFormatSymbols symbols = new DecimalFormatSymbols(locale);
+            DecimalFormat df = new DecimalFormat("#.###", symbols);
             df.setRoundingMode(RoundingMode.HALF_UP);
             return df.format(angka);
         }
