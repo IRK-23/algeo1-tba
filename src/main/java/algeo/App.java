@@ -1,27 +1,126 @@
 package algeo;
 
-// import algeo.modules.ModuleContoh;
+import java.util.Scanner;
+import algeo.modules.*;
 import algeo.modules.matrix.*;
 
 public class App {
     public static void main(String[] args) {
-        System.out.println("=== Menghitung Invers Matriks ===");
-        
-        // Buat matriks input (pastikan punya invers)
-        double[][] data = { {1, 2, 4}, {2, 5, 7}, {4, 3, 2} };
-        Matrix matriksA = new Matrix(data);
+        Scanner sc = new Scanner(System.in); // cuma sekali buat semua input
 
-        System.out.println("Matriks Input:");
-        System.out.println(Matrix.matrixToString(matriksA));
+        while (true) {
+            try {
+                System.out.println("=== TBA System ===");
+                System.out.println("Pilih modul yang ingin digunakan:");
+                System.out.println("1. SPL (Sistem Persamaan Linear)");
+                System.out.println("2. Determinan");
+                System.out.println("3. Inverse Matriks");
+                System.out.println("4. Interpolasi");
+                System.out.println("5. Regresi Linier Berganda");
+                System.out.println("6. Keluar");
+                System.out.print("Masukkan perintah: ");
 
-        // Panggil method dari InverseSolver
-        Matrix hasilInvers = InverseSolver.inverseMetodeAdjoin(matriksA);
+                if (!sc.hasNextLine()) {
+                    System.out.println("Input tertutup. Keluar dari program.");
+                    break;
+                }
+                String command = sc.nextLine().trim();
 
-        // PENTING: Cek apakah hasilnya null (artinya gagal)
-        if (hasilInvers != null) {
-            System.out.println("\nMatriks Hasil Invers:");
-            System.out.println(Matrix.matrixToString(hasilInvers));
+                if (command.equalsIgnoreCase("1") || command.equalsIgnoreCase("SPL")) {
+                    System.out.println("=== Modul SPL ===");
+                    System.out.println("Pilih metode penyelesaian SPL:");
+                    System.out.println("1. Metode Eliminasi Gauss");
+                    System.out.println("2. Metode Eliminasi Gauss-Jordan");
+                    System.out.println("3. Metode Cramer");
+                    System.out.println("4. Metode Matriks Balikan");
+                    System.out.print("Masukkan Tipe SPL: ");
+
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+                    String splType = sc.nextLine().trim();
+
+                    if (splType.equals("1")) {
+
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        System.out.println(SPLSolver.eliminasiGauss(augmented));
+
+                    } else if (splType.equals("2")) {
+                        Matrix augmented = Input.inputSPL(sc);
+                        if (augmented == null) {
+                            System.out.println("Input SPL gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        System.out.println(SPLSolver.eliminasiGaussJordan(augmented));
+
+                    } else if (splType.equals("3")) {
+                        System.out.println("Metode Cramer dipilih.");
+
+                    } else if (splType.equals("4")) {
+                        System.out.println("Metode Matriks Balikan dipilih.");
+
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
+
+                } else if (command.equals("2") || command.equalsIgnoreCase("Determinan")) {
+                    System.out.println("=== Modul Determinan ===");
+                    System.out.println("Pilih metode penyelesaian Determinan:");
+                    System.out.println("1. Metode Reduksi Baris");
+                    System.out.println("2. Metode Ekspansi Kofaktor");
+                    System.out.print("Masukkan Tipe Determinan: ");
+
+                    if (!sc.hasNextLine()) {
+                        System.out.println("Input tertutup. Kembali ke menu utama.");
+                        continue;
+                    }
+
+                    String detType = sc.nextLine().trim();
+                    if (detType.equals("1")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahReduksiBaris(A);
+                        result.displayLangkah();
+                    } else if (detType.equals("2")) {
+                        Matrix A = Input.inputInverseDeterminan(sc);
+                        if (A == null) {
+                            System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                            continue;
+                        }
+                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahEkspansiKofaktor(A);
+                        result.displayLangkah();
+                    } else {
+                        System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                        continue;
+                    }
+                } else if (command.equals("3") || command.equalsIgnoreCase("Inverse")) {
+                    System.out.println("=== Modul Inverse Matriks ===");
+                } else if (command.equals("4") || command.equalsIgnoreCase("Interpolasi")) {
+                    System.out.println("=== Modul Interpolasi ===");
+                } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
+                    System.out.println("=== Modul Regresi Linier Berganda ===");
+                } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
+                    System.out.println("Keluar dari TBA System.");
+                    break;
+                } else {
+                    System.out.println("Perintah tidak valid. Silakan coba lagi.");
+                }
+                System.out.println();
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+                break;
+            }
         }
+        sc.close();
     }
 }
 // ====== MAIN GUI EXAMPLE ======
@@ -33,19 +132,19 @@ public class App {
 // import javafx.stage.Stage;
 // public class App extends Application {
 
-//     @Override
-//     public void start(Stage stage) {
-//         ModuleContoh m = new ModuleContoh();
+// @Override
+// public void start(Stage stage) {
+// ModuleContoh m = new ModuleContoh();
 
-//         Label label = new Label("Hello JavaFX from Algeo 1!");
-//         Scene scene = new Scene(label, 300, 200);
+// Label label = new Label("Hello JavaFX from Algeo 1!");
+// Scene scene = new Scene(label, 300, 200);
 
-//         stage.setTitle("Matrix Calculator");
-//         stage.setScene(scene);
-//         stage.show();
-//     }
+// stage.setTitle("Matrix Calculator");
+// stage.setScene(scene);
+// stage.show();
+// }
 
-//     public static void main(String[] args) {
-//         launch(args);
-//     }
+// public static void main(String[] args) {
+// launch(args);
+// }
 // }

@@ -2,8 +2,6 @@ package algeo.modules.matrix;
 
 import java.util.Locale;
 
-import algeo.modules.matrix.DeterminanSolver.DeterminantResult;
-
 public class InverseSolver {
 
     public static void printAugmentedMatrix(Matrix augmented) {
