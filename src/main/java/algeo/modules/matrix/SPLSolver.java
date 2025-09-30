@@ -1,5 +1,6 @@
 package algeo.modules.matrix;
 
+import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,9 +39,51 @@ public class SPLSolver {
         return "Kaidah Cramer belum diimplementasi.";
     }
 
-    public String metodeMatriksBalikan() {
-        // TODO: Implementasi metode matriks balikan
-        return "Metode Balikan belum diimplementasi.";
+    public static void metodeMatriksBalikan(Matrix M) {
+        int n = M.getBaris();
+        int m = M.getKolom();
+        if (m-1 != n){
+            throw new IllegalArgumentException("Matrix harus berukuran (N x N+1).");
+        }
+
+        System.out.println("Menjadikan Matriks dalam format Ax = b:");
+        int x = M.getKolom() - 1;
+        String matriksAsString = Matrix.matrixToString(M);
+        String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + x + "})", "$1  |");
+        System.out.println(formatted);
+
+        Matrix matrixA = new Matrix(n, m-1);
+        Matrix matrixb = new Matrix (n, 1);
+        for (int i = 0 ; i < n ; i++){
+            for (int j = 0 ; j < m ; j++){
+                if (j < m-1){
+                    matrixA.setElement(i, j, M.getElement(i, j));
+                }
+                else{
+                    matrixb.setElement(i, 0, M.getElement(i, j));
+                }
+            }
+        }
+
+        System.out.println("Mencari nilai Invers dari Matriks A:");
+        Matrix inversA = InverseSolver.inverseMetodeAugment(matrixA);
+        System.out.println("\nHasil Invers Matriks A:");
+        System.out.println(Matrix.matrixToString(inversA));
+
+        System.out.println("Mencari nilai x dengan x = Invers Matriks A * b");
+        Matrix result = new Matrix (n, 1);
+        for (int i = 0 ; i < n ; i++){
+            double sum = 0;
+            for (int j = 0 ; j < n ; j++){
+                sum += inversA.getElement(i, j) * matrixb.getElement(j, 0);
+            }
+            result.setElement(i, 0, sum);
+        }
+
+        System.out.println("Hasil Metode Matriks Balikan:");
+        for (int i = 0 ; i < n ; i++){
+            System.out.println("x" + (i+1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+        }
     }
 
     // Fungsi Bantuan
