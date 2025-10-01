@@ -49,16 +49,16 @@ public class Input {
         System.out.print("Masukkan perintah: ");
         String scanner = sc.nextLine();
         if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
-            return inputManualInterpolasi(sc);
+            return inputManualInterpolasiPolinomial(sc);
         } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
-            return inputFileInterpolasi(sc);
+            return inputFileInterpolasiPolinomial(sc);
         } else {
             System.out.println("Perintah tidak valid. Kembali ke menu utama.");
             return null;
         }
     }
 
-    public static Matrix inputManualInterpolasi(Scanner sc) {
+    public static Matrix inputManualInterpolasiPolinomial(Scanner sc) {
         System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> points = new ArrayList<>();
@@ -119,7 +119,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputFileInterpolasi(Scanner sc) {
+    public static Matrix inputFileInterpolasiPolinomial(Scanner sc) {
         System.out.println("Masukkan nama file (termasuk ekstensi .txt): ");
         String filename = sc.nextLine().trim();
         System.out.println("Membaca file: " + filename);

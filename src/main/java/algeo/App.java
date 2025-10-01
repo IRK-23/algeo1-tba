@@ -98,7 +98,13 @@ public class App {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        SPLSolver.metodeMatriksBalikan(augmented);
+
+                        try {
+                            SPLSolver.metodeMatriksBalikan(augmented);
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Error: " + e.getMessage());
+                            continue;
+                        }
 
                     } else {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
