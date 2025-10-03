@@ -103,14 +103,25 @@ public class InterpolasiSolver {
             koefBezier[i][6] = xIPlus1;
             koefBezier[i][7] = yIPlus1;
 
+            String eqResultX = String.format(
+                    "Bx(t) = (1-t)^3 * %.3f + 3t(1-t)^2 * %.3f + 3t^2(1-t) * %.3f + t^3 * %.3f",
+                    xI, xI1, xI2, xIPlus1);
+            String eqResultY = String.format(
+                    "By(t) = (1-t)^3 * %.3f + 3t(1-t)^2 * %.3f + 3t^2(1-t) * %.3f + t^3 * %.3f",
+                    yI, yI1, yI2, yIPlus1);
+
+            sb.append("\n=== Persamaan Segmen ").append(i).append(" ===\n");
+            sb.append("Kurva X: ").append(eqResultX).append("\n");
+            sb.append("Kurva Y: ").append(eqResultY).append("\n");
+            saveData.append("\n--- Persamaan Segmen ").append(i).append(" ---\n");
+            saveData.append("Kurva X: ").append(eqResultX).append("\n");
+            saveData.append("Kurva Y: ").append(eqResultY).append("\n");
+            // --- END PENAMBAHAN PERSAMAAN PER SEGMEN ---
+
             sb.append("Segmen ").append(i).append(": P_i=(").append(String.format("%.3f, %.3f", xI, yI));
             sb.append("), P_1=(").append(String.format("%.3f, %.3f", xI1, yI1));
             sb.append("), P_2=(").append(String.format("%.3f, %.3f", xI2, yI2));
             sb.append("), P_{i+1}=(").append(String.format("%.3f, %.3f", xIPlus1, yIPlus1)).append(")\n");
-            saveData.append("Segmen ").append(i).append(": P_i=(").append(String.format("%.3f, %.3f", xI, yI));
-            saveData.append("), P_1=(").append(String.format("%.3f, %.3f", xI1, yI1));
-            saveData.append("), P_2=(").append(String.format("%.3f, %.3f", xI2, yI2));
-            saveData.append("), P_{i+1}=(").append(String.format("%.3f, %.3f", xIPlus1, yIPlus1)).append(")\n");
         }
 
         lastBezierPoints = koefBezier;

@@ -292,7 +292,7 @@ public class App {
                         isSave = true;
                     } else if (interpType.equals("2")) {
                         saveData.append("=== Interpolasi Metode Splina Berzier Kubik ===\n\n");
-                        saveData.append("=== Input ===");
+                        saveData.append("=== Input ===\n");
                         double[][] points = Input.inputTitikSplina(sc, saveData);
 
                         if (points != null) {
