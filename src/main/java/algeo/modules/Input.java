@@ -10,16 +10,16 @@ import algeo.modules.matrix.InterpolasiSolver;
 import algeo.modules.matrix.Matrix;
 
 public class Input {
-    public static Matrix inputSPL(Scanner sc) {
+    public static Matrix inputSPL(Scanner sc, StringBuilder saveData) {
         System.out.println("Pilih metode input:");
         System.out.println("1. Manual");
         System.out.println("2. File");
         System.out.print("Masukkan perintah: ");
         String scanner = sc.nextLine();
         if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
-            return inputManualSPL(sc);
+            return inputManualSPL(sc, saveData);
         } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
-            return inputFileSPL(sc);
+            return inputFileSPL(sc, saveData);
         } else {
             System.out.println("Perintah tidak valid. Kembali ke menu utama.");
             return null;
@@ -42,14 +42,14 @@ public class Input {
         }
     }
 
-    public static Matrix inputInterpolasi(Scanner sc) {
+    public static Matrix inputInterpolasi(Scanner sc, double[] range) {
         System.out.println("Pilih metode input:");
         System.out.println("1. Manual");
         System.out.println("2. File");
         System.out.print("Masukkan perintah: ");
         String scanner = sc.nextLine();
         if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
-            return inputManualInterpolasiPolinomial(sc);
+            return inputManualInterpolasiPolinomial(sc, range);
         } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
             return inputFileInterpolasiPolinomial(sc);
         } else {
@@ -58,7 +58,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputManualInterpolasiPolinomial(Scanner sc) {
+    public static Matrix inputManualInterpolasiPolinomial(Scanner sc, double[] range) {
         System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> points = new ArrayList<>();
@@ -77,7 +77,6 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
-
                 lineNumber++;
                 String[] tokens = line.split("\\s+");
 
@@ -92,6 +91,18 @@ public class Input {
                     point[i] = parseToken(tokens[i]);
                 }
                 points.add(point);
+
+                if (lineNumber == 1) {
+                    range[0] = point[0];
+                    range[1] = point[0];
+                } else {
+                    if (range[0] > point[0]) {
+                        range[0] = point[0];
+                    }
+                    if (range[1] < point[0]) {
+                        range[1] = point[0];
+                    }
+                }
 
                 if (points.size() > 11) {
                     System.out.println("Input maksmial 11 titik tercapai.");
@@ -165,7 +176,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputManualSPL(Scanner sc) {
+    public static Matrix inputManualSPL(Scanner sc, StringBuilder saveData) {
         System.out.print("Masukkan persamaan baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> rows = new ArrayList<>();
@@ -176,7 +187,6 @@ public class Input {
         try {
             while (true) {
                 String line = sc.nextLine().trim();
-
                 if (line.equalsIgnoreCase("end")) {
                     break;
                 }
@@ -185,6 +195,7 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
+                saveData.append(line + "\n");
 
                 lineNumber++;
                 String[] tokens = line.split("\\s+");
@@ -237,7 +248,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputFileSPL(Scanner sc) {
+    public static Matrix inputFileSPL(Scanner sc, StringBuilder saveData) {
         System.out.print("Masukkan nama file (termasuk ekstensi .txt): ");
         String filename = sc.nextLine().trim();
         System.out.println("Membaca file: " + filename);
@@ -255,6 +266,8 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
+
+                saveData.append(line + "\n");
 
                 String[] tokens = line.split("\\s+");
                 if (tokens.length > 11) {

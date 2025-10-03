@@ -6,7 +6,7 @@ import java.util.Map;
 
 public class SPLSolver {
 
-    public static String eliminasiGauss(Matrix augmented) {
+    public static String eliminasiGauss(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
         sb.append("===Eliminasi Gauss===\n");
 
@@ -16,10 +16,11 @@ public class SPLSolver {
         int barisTerpakai = eliminasiMaju(mat, sb);
         sb.append("\n===Hasil Eliminasi Gauss===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n" + tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
-    public static String eliminasiGaussJordan(Matrix augmented) {
+    public static String eliminasiGaussJordan(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
         sb.append("===Eliminasi Gauss-Jordan===\n");
 
@@ -31,10 +32,11 @@ public class SPLSolver {
         eliminasiMundur(mat, barisTerpakai, sb);
         sb.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n" + tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
-    public static String kaidahCramer(Matrix augmented, boolean useKofaktor) {
+    public static String kaidahCramer(Matrix augmented, boolean useKofaktor, StringBuilder saveData) {
         StringBuilder langkah = new StringBuilder();
 
         langkah.append("=== METODE KAIDAH CRAMER === \n");
@@ -66,7 +68,6 @@ public class SPLSolver {
 
         double detA = detARes.getValue();
         langkah.append("Determinan matriks A = ").append(Matrix.formatAngka(detA)).append("\n\n");
-
         if (Math.abs(detA) < 1e-10) {
             langkah.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
             return langkah.toString();
@@ -100,15 +101,18 @@ public class SPLSolver {
 
             xi[i] = detSub / detA;
         }
+        saveData.append("\n");
         for (int i = 0; i < n; i++) {
             langkah.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
+                    .append(Matrix.formatAngka(xi[i])).append("\n");
+            saveData.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
                     .append(Matrix.formatAngka(xi[i])).append("\n");
         }
         return langkah.toString();
 
     }
 
-    public static void metodeMatriksBalikan(Matrix M) {
+    public static void metodeMatriksBalikan(Matrix M, StringBuilder saveData) {
         int n = M.getBaris();
         int m = M.getKolom();
         if (m - 1 != n) {
@@ -147,10 +151,12 @@ public class SPLSolver {
             }
             result.setElement(i, 0, sum);
         }
-
+        saveData.append("\n");
         System.out.println("Hasil Metode Matriks Balikan:");
         for (int i = 0; i < n; i++) {
             System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+            saveData.append("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+            saveData.append("\n");
         }
     }
 

@@ -1,6 +1,9 @@
 package algeo;
 
 import java.util.Scanner;
+import java.io.FileWriter;
+import java.io.IOException;
+
 import algeo.modules.*;
 import algeo.modules.matrix.*;
 
@@ -25,7 +28,7 @@ public class App {
                     break;
                 }
                 String command = sc.nextLine().trim();
-
+                StringBuilder saveData = new StringBuilder();
                 if (command.equalsIgnoreCase("1") || command.equalsIgnoreCase("SPL")) {
                     System.out.println("=== Modul SPL ===");
                     System.out.println("Pilih metode penyelesaian SPL:");
@@ -42,23 +45,25 @@ public class App {
                     String splType = sc.nextLine().trim();
 
                     if (splType.equals("1")) {
-
-                        Matrix augmented = Input.inputSPL(sc);
+                        saveData.append("===Metode Eliminasi Gauss===\n\n");
+                        Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        System.out.println(SPLSolver.eliminasiGauss(augmented));
+                        System.out.println(SPLSolver.eliminasiGauss(augmented, saveData));
 
                     } else if (splType.equals("2")) {
-                        Matrix augmented = Input.inputSPL(sc);
+                        saveData.append("===Metode Eliminasi Gauss-Jordan===\n\n");
+                        Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        System.out.println(SPLSolver.eliminasiGaussJordan(augmented));
+                        System.out.println(SPLSolver.eliminasiGaussJordan(augmented, saveData));
 
                     } else if (splType.equals("3")) {
+                        saveData.append("===Metode Cramer===\n\n");
                         System.out.println("Metode Cramer dipilih.");
                         System.out.println("Pilih metode pencarian determinan: ");
                         System.out.println("1. Metode Reduksi Baris");
@@ -83,24 +88,29 @@ public class App {
                             proceed = true;
                         }
 
-                        Matrix augmented = Input.inputSPL(sc);
+                        Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
-
-                        System.out.println(SPLSolver.kaidahCramer(augmented, proceed));
+                        try {
+                            System.out.println(SPLSolver.kaidahCramer(augmented, proceed, saveData));
+                        } catch (Exception e) {
+                            System.out.println("Error: " + e.getMessage());
+                            continue;
+                        }
 
                     } else if (splType.equals("4")) {
+                        saveData.append("===Metode Matriks Balikan===\n\n");
                         System.out.println("Metode Matriks Balikan dipilih.");
-                        Matrix augmented = Input.inputSPL(sc);
+                        Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
 
                         try {
-                            SPLSolver.metodeMatriksBalikan(augmented);
+                            SPLSolver.metodeMatriksBalikan(augmented, saveData);
                         } catch (IllegalArgumentException e) {
                             System.out.println("Error: " + e.getMessage());
                             continue;
@@ -195,12 +205,12 @@ public class App {
                     }
                     String interpType = sc.nextLine().trim();
                     if (interpType.equals("1")) {
-                        Matrix A = Input.inputInterpolasi(sc);
+                        double[] range = new double[2];
+                        Matrix A = Input.inputInterpolasi(sc, range);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
-
                         InterpolasiSolver solver = new InterpolasiSolver(A);
                         double[] koefisien = solver.interpolasiPolinom();
 
@@ -217,6 +227,11 @@ public class App {
                                     break;
                                 }
                                 double x = Double.parseDouble(line);
+                                if (x < range[0] || x > range[1]) {
+                                    System.out.println("Nilai X diluar domain batas interpolasi : [" + range[0] + ","
+                                            + range[1] + "]\n");
+                                    break;
+                                }
                                 System.out.println(InterpolasiSolver.evaluasiPolinom(koefisien, x));
                             } catch (Exception e) {
                                 System.out.println("Input tidak valid. Silakan coba lagi.");
@@ -237,7 +252,24 @@ public class App {
                 } else {
                     System.out.println("Perintah tidak valid. Silakan coba lagi.");
                 }
+
                 System.out.println();
+                System.out.println("Apakah anda ingin menyimpan data? [Y / n] : ");
+                String save = sc.nextLine();
+
+                if (save.equalsIgnoreCase("Y")) {
+                    System.out.println("Masukkan nama file yang akan di simpan : ");
+                    String filename = sc.nextLine();
+                    if (!filename.endsWith(".txt")) {
+                        filename += ".txt";
+                    }
+                    try (FileWriter writer = new FileWriter(filename)) {
+                        writer.write(saveData.toString());
+                        System.out.println("Data berhasil disimpan ke file: " + filename);
+                    } catch (IOException e) {
+                        System.out.println("Terjadi error saat menyimpan file: " + e.getMessage());
+                    }
+                }
             } catch (Exception e) {
                 System.out.println("Error: " + e.getMessage());
                 break;
