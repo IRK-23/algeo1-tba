@@ -8,22 +8,22 @@ public class SPLSolver {
 
     public static String eliminasiGauss(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
-        sb.append("===Eliminasi Gauss===\n");
+        sb.append("=== Eliminasi Gauss ===\n");
 
         Matrix mat = augmented.copy();
 
         // Proses Eliminasi
         int barisTerpakai = eliminasiMaju(mat, sb);
-        sb.append("\n===Hasil Eliminasi Gauss===\n");
+        sb.append("\n=== Hasil Eliminasi Gauss ===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
-        saveData.append("\n===Hasil Eliminasi Gauss===\n");
+        saveData.append("\n=== Hasil Eliminasi Gauss ===\n");
         saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
     public static String eliminasiGaussJordan(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
-        sb.append("===Eliminasi Gauss-Jordan===\n");
+        sb.append("=== Eliminasi Gauss-Jordan ===\n");
 
         Matrix mat = augmented.copy();
 
@@ -31,9 +31,9 @@ public class SPLSolver {
         int barisTerpakai = eliminasiMaju(mat, sb);
 
         eliminasiMundur(mat, barisTerpakai, sb);
-        sb.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
+        sb.append("\n=== Hasil Eliminasi Gauss-Jordan ===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
-        saveData.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
+        saveData.append("\n=== Hasil Eliminasi Gauss-Jordan ===\n");
         saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
@@ -104,7 +104,7 @@ public class SPLSolver {
 
             xi[i] = detSub / detA;
         }
-        saveData.append("\n===Hasil Kaidah Cramer===\n");
+        saveData.append("\n=== Hasil Kaidah Cramer ===\n");
         for (int i = 0; i < n; i++) {
             langkah.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
                     .append(Matrix.formatAngka(xi[i])).append("\n");
@@ -154,7 +154,7 @@ public class SPLSolver {
             }
             result.setElement(i, 0, sum);
         }
-        saveData.append("\n===Hasil Metode Matriks Balikan===\n");
+        saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
         System.out.println("Hasil Metode Matriks Balikan:");
         for (int i = 0; i < n; i++) {
             System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
@@ -165,7 +165,7 @@ public class SPLSolver {
 
     // Fungsi Bantuan
 
-    private static void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
+    public static void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
         int nVar = mat.getKolom() - 1;
 
         for (int i = barisTerpakai - 1; i >= 0; i--) {

@@ -13,6 +13,7 @@ public class App {
 
         while (true) {
             try {
+                boolean isSave = false;
                 System.out.println("=== TBA System ===");
                 System.out.println("Pilih modul yang ingin digunakan:");
                 System.out.println("1. SPL (Sistem Persamaan Linear)");
@@ -45,27 +46,28 @@ public class App {
                     String splType = sc.nextLine().trim();
 
                     if (splType.equals("1")) {
-                        saveData.append("===SPL Metode Eliminasi Gauss===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== SPL Metode Eliminasi Gauss ===\n\n");
+                        saveData.append("=== Input ===\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
                         System.out.println(SPLSolver.eliminasiGauss(augmented, saveData));
-
+                        isSave = true;
                     } else if (splType.equals("2")) {
-                        saveData.append("===SPL Metode Eliminasi Gauss-Jordan===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== SPL Metode Eliminasi Gauss-Jordan ===\n\n");
+                        saveData.append("=== Input ===\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
                             continue;
                         }
                         System.out.println(SPLSolver.eliminasiGaussJordan(augmented, saveData));
+                        isSave = true;
 
                     } else if (splType.equals("3")) {
-                        saveData.append("===SPL Metode Cramer===\n\n");
+                        saveData.append("=== SPL Metode Cramer ===\n\n");
                         System.out.println("Metode Cramer dipilih.");
                         System.out.println("Pilih metode pencarian determinan: ");
                         System.out.println("1. Metode Reduksi Baris");
@@ -90,7 +92,7 @@ public class App {
                             proceed = true;
                         }
 
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Input ===\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
@@ -98,15 +100,16 @@ public class App {
                         }
                         try {
                             System.out.println(SPLSolver.kaidahCramer(augmented, proceed, saveData));
+                            isSave = true;
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
                             continue;
                         }
 
                     } else if (splType.equals("4")) {
-                        saveData.append("===SPL Metode Matriks Balikan===\n\n");
+                        saveData.append("=== SPL Metode Matriks Balikan ===\n\n");
                         System.out.println("Metode Matriks Balikan dipilih.");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Input ===\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
@@ -115,6 +118,7 @@ public class App {
 
                         try {
                             SPLSolver.metodeMatriksBalikan(augmented, saveData);
+                            isSave = true;
                         } catch (IllegalArgumentException e) {
                             System.out.println("Error: " + e.getMessage());
                             continue;
@@ -139,8 +143,8 @@ public class App {
 
                     String detType = sc.nextLine().trim();
                     if (detType.equals("1")) {
-                        saveData.append("===Determinan Metode Reduksi Baris===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Determinan Metode Reduksi Baris ===\n\n");
+                        saveData.append("===Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
@@ -150,13 +154,14 @@ public class App {
                             DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahReduksiBaris(A,
                                     saveData);
                             result.displayLangkah();
+                            isSave = true;
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
                             continue;
                         }
                     } else if (detType.equals("2")) {
-                        saveData.append("===Determinan Metode Ekpansi Kofaktor Baris===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Determinan Metode Ekpansi Kofaktor Baris ===\n\n");
+                        saveData.append("=== Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
@@ -166,6 +171,7 @@ public class App {
                             DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahEkspansiKofaktor(A,
                                     saveData);
                             result.displayLangkah();
+                            isSave = true;
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
                             continue;
@@ -188,8 +194,8 @@ public class App {
 
                     String detType = sc.nextLine().trim();
                     if (detType.equals("1")) {
-                        saveData.append("===Inverse Metode Augment===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Inverse Metode Augment ===\n\n");
+                        saveData.append("=== Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
@@ -200,16 +206,17 @@ public class App {
                             if (result != null) {
                                 System.out.println("\nMatriks Hasil Invers:");
                                 System.out.println(Matrix.matrixToString(result));
-                                saveData.append("\n===Matriks Hasil Invers Metode Augment===\n");
+                                saveData.append("\n=== Matriks Hasil Invers Metode Augment ===\n");
                                 saveData.append(Matrix.matrixToString(result));
+                                isSave = true;
                             }
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
                             saveData.append("\n" + e.getMessage());
                         }
                     } else if (detType.equals("2")) {
-                        saveData.append("===Inverse Metode Adjoint===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Inverse Metode Adjoint ===\n\n");
+                        saveData.append("=== Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
@@ -220,8 +227,9 @@ public class App {
                             if (result != null) {
                                 System.out.println("\nMatriks Hasil Invers:");
                                 System.out.println(Matrix.matrixToString(result));
-                                saveData.append("\n===Matriks Hasil Invers Metode Adjoin===\n");
+                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoin ===\n");
                                 saveData.append(Matrix.matrixToString(result));
+                                isSave = true;
                             }
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
@@ -243,8 +251,8 @@ public class App {
                     }
                     String interpType = sc.nextLine().trim();
                     if (interpType.equals("1")) {
-                        saveData.append("===Interpolasi Metode Polinom===\n\n");
-                        saveData.append("===Input===\n");
+                        saveData.append("=== Interpolasi Metode Polinom ===\n\n");
+                        saveData.append("=== Input ===\n");
 
                         double[] range = new double[2];
 
@@ -281,10 +289,37 @@ public class App {
                                 System.out.println("Input tidak valid. Silakan coba lagi.");
                             }
                         }
+                        isSave = true;
                     } else if (interpType.equals("2")) {
-                        saveData.append("Metode Berzier Kubik belum tersedia. Kembali ke menu utama.");
-                        System.out.println("Metode Berzier Kubik belum tersedia. Kembali ke menu utama.");
-                        continue;
+                        saveData.append("=== Interpolasi Metode Splina Berzier Kubik ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        double[][] points = Input.inputTitikSplina(sc, saveData);
+
+                        if (points != null) {
+                            InterpolasiSolver solver = new InterpolasiSolver(null);
+                            solver.interpolasiSplinaBezierKubik(points, saveData);
+                        }
+
+                        while (true) {
+                            try {
+                                System.out.print(
+                                        "Masukkan nilai x untuk evaluasi splina (atau ketik 'exit' untuk kembali): ");
+                                if (!sc.hasNextLine()) {
+                                    System.out.println("Input tertutup. Kembali ke menu utama.");
+                                    break;
+                                }
+                                String line = sc.nextLine().trim();
+                                if (line.equalsIgnoreCase("exit")) {
+                                    break;
+                                }
+                                double x = Input.parseToken(line);
+
+                                System.out.println(InterpolasiSolver.evaluasiSplinaBezier(x));
+                            } catch (Exception e) {
+                                System.out.println("Input tidak valid. Silakan coba lagi.");
+                            }
+                        }
+                        isSave = true;
                     } else {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
                         continue;
@@ -301,18 +336,19 @@ public class App {
                 System.out.println();
                 System.out.println("Apakah anda ingin menyimpan data? [Y / n] : ");
                 String save = sc.nextLine();
-
-                if (save.equalsIgnoreCase("Y")) {
-                    System.out.println("Masukkan nama file yang akan di simpan : ");
-                    String filename = sc.nextLine();
-                    if (!filename.endsWith(".txt")) {
-                        filename += ".txt";
-                    }
-                    try (FileWriter writer = new FileWriter(filename)) {
-                        writer.write(saveData.toString());
-                        System.out.println("Data berhasil disimpan ke file: " + filename);
-                    } catch (IOException e) {
-                        System.out.println("Terjadi error saat menyimpan file: " + e.getMessage());
+                if (isSave) {
+                    if (save.equalsIgnoreCase("Y")) {
+                        System.out.println("Masukkan nama file yang akan di simpan : ");
+                        String filename = sc.nextLine();
+                        if (!filename.endsWith(".txt")) {
+                            filename += ".txt";
+                        }
+                        try (FileWriter writer = new FileWriter(filename)) {
+                            writer.write(saveData.toString());
+                            System.out.println("Data berhasil disimpan ke file: " + filename);
+                        } catch (IOException e) {
+                            System.out.println("Terjadi error saat menyimpan file: " + e.getMessage());
+                        }
                     }
                 }
             } catch (Exception e) {
