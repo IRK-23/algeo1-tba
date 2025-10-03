@@ -16,7 +16,8 @@ public class SPLSolver {
         int barisTerpakai = eliminasiMaju(mat, sb);
         sb.append("\n===Hasil Eliminasi Gauss===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
-        saveData.append("\n" + tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n===Hasil Eliminasi Gauss===\n");
+        saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
@@ -32,13 +33,14 @@ public class SPLSolver {
         eliminasiMundur(mat, barisTerpakai, sb);
         sb.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
-        saveData.append("\n" + tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
+        saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
     public static String kaidahCramer(Matrix augmented, boolean useKofaktor, StringBuilder saveData) {
         StringBuilder langkah = new StringBuilder();
-
+        StringBuilder simpan = new StringBuilder();
         langkah.append("=== METODE KAIDAH CRAMER === \n");
         int m = augmented.getBaris();
         int n = augmented.getKolom() - 1;
@@ -60,8 +62,8 @@ public class SPLSolver {
         langkah.append("Matriks A:\n").append(Matrix.matrixToString(A)).append("\n");
         langkah.append("Matriks B:\n").append(Matrix.matrixToString(B)).append("\n");
 
-        DeterminanSolver.DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A)
-                : DeterminanSolver.langkahReduksiBaris(A);
+        DeterminanSolver.DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A, simpan)
+                : DeterminanSolver.langkahReduksiBaris(A, simpan);
         for (String step : detARes.getLangkah()) {
             langkah.append(step).append("\n");
         }
@@ -90,8 +92,9 @@ public class SPLSolver {
                     .append(" diganti dengan matriks B) === \n");
             langkah.append(Matrix.matrixToString(sub)).append("\n");
 
-            DeterminanSolver.DeterminantResult detSubRes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(sub)
-                    : DeterminanSolver.langkahReduksiBaris(sub);
+            DeterminanSolver.DeterminantResult detSubRes = useKofaktor
+                    ? DeterminanSolver.langkahEkspansiKofaktor(sub, simpan)
+                    : DeterminanSolver.langkahReduksiBaris(sub, simpan);
             for (String step : detSubRes.getLangkah()) {
                 langkah.append(step).append("\n");
             }
@@ -101,7 +104,7 @@ public class SPLSolver {
 
             xi[i] = detSub / detA;
         }
-        saveData.append("\n");
+        saveData.append("\n===Hasil Kaidah Cramer===\n");
         for (int i = 0; i < n; i++) {
             langkah.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
                     .append(Matrix.formatAngka(xi[i])).append("\n");
@@ -151,7 +154,7 @@ public class SPLSolver {
             }
             result.setElement(i, 0, sum);
         }
-        saveData.append("\n");
+        saveData.append("\n===Hasil Metode Matriks Balikan===\n");
         System.out.println("Hasil Metode Matriks Balikan:");
         for (int i = 0; i < n; i++) {
             System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));

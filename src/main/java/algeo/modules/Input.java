@@ -26,39 +26,39 @@ public class Input {
         }
     }
 
-    public static Matrix inputInverseDeterminan(Scanner sc) {
+    public static Matrix inputInverseDeterminan(Scanner sc, StringBuilder saveData) {
         System.out.println("Pilih metode input:");
         System.out.println("1. Manual");
         System.out.println("2. File");
         System.out.print("Masukkan perintah: ");
         String scanner = sc.nextLine();
         if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
-            return inputManualInverseDeterminan(sc);
+            return inputManualInverseDeterminan(sc, saveData);
         } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
-            return inputFileInverseDeterminan(sc);
+            return inputFileInverseDeterminan(sc, saveData);
         } else {
             System.out.println("Perintah tidak valid. Kembali ke menu utama.");
             return null;
         }
     }
 
-    public static Matrix inputInterpolasi(Scanner sc, double[] range) {
+    public static Matrix inputInterpolasi(Scanner sc, double[] range, StringBuilder saveData) {
         System.out.println("Pilih metode input:");
         System.out.println("1. Manual");
         System.out.println("2. File");
         System.out.print("Masukkan perintah: ");
         String scanner = sc.nextLine();
         if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
-            return inputManualInterpolasiPolinomial(sc, range);
+            return inputManualInterpolasiPolinomial(sc, range, saveData);
         } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
-            return inputFileInterpolasiPolinomial(sc);
+            return inputFileInterpolasiPolinomial(sc, range, saveData);
         } else {
             System.out.println("Perintah tidak valid. Kembali ke menu utama.");
             return null;
         }
     }
 
-    public static Matrix inputManualInterpolasiPolinomial(Scanner sc, double[] range) {
+    public static Matrix inputManualInterpolasiPolinomial(Scanner sc, double[] range, StringBuilder saveData) {
         System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> points = new ArrayList<>();
@@ -77,6 +77,9 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
+
+                saveData.append(line + "\n");
+
                 lineNumber++;
                 String[] tokens = line.split("\\s+");
 
@@ -130,7 +133,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputFileInterpolasiPolinomial(Scanner sc) {
+    public static Matrix inputFileInterpolasiPolinomial(Scanner sc, double[] range, StringBuilder saveData) {
         System.out.println("Masukkan nama file (termasuk ekstensi .txt): ");
         String filename = sc.nextLine().trim();
         System.out.println("Membaca file: " + filename);
@@ -147,6 +150,7 @@ public class Input {
                     continue;
                 }
 
+                saveData.append(line + "\n");
                 String[] tokens = line.split("\\s+");
                 if (tokens.length != 2) {
                     throw new Exception("Setiap baris harus berisi tepat 2 nilai (x dan y) pada baris " + lineNumber);
@@ -157,6 +161,19 @@ public class Input {
                     point[i] = parseToken(tokens[i]);
                 }
                 points.add(point);
+
+                if (lineNumber == 1) {
+                    range[0] = point[0];
+                    range[1] = point[0];
+                } else {
+                    if (range[0] > point[0]) {
+                        range[0] = point[0];
+                    }
+                    if (range[1] < point[0]) {
+                        range[1] = point[0];
+                    }
+                }
+
             }
 
             if (points.isEmpty()) {
@@ -308,7 +325,7 @@ public class Input {
         }
     }
 
-    public static Matrix inputManualInverseDeterminan(Scanner sc) {
+    public static Matrix inputManualInverseDeterminan(Scanner sc, StringBuilder saveData) {
         System.out.print("Masukkan elemen matriks baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> rows = new ArrayList<>();
@@ -328,7 +345,7 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
-
+                saveData.append(line + "\n");
                 lineNumber++;
                 String[] tokens = line.split("\\s+");
 
@@ -382,7 +399,7 @@ public class Input {
         return new Matrix(matrixData);
     }
 
-    public static Matrix inputFileInverseDeterminan(Scanner sc) {
+    public static Matrix inputFileInverseDeterminan(Scanner sc, StringBuilder saveData) {
         System.out.print("Masukkan nama file (termasuk ekstensi .txt): ");
         String filename = sc.nextLine().trim();
         System.out.println("Membaca file: " + filename);
@@ -400,6 +417,8 @@ public class Input {
                     System.out.println("Baris kosong diabaikan.");
                     continue;
                 }
+
+                saveData.append(line + "\n");
 
                 String[] tokens = line.split("\\s+");
                 if (tokens.length > 11) {

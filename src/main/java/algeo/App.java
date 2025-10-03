@@ -45,7 +45,7 @@ public class App {
                     String splType = sc.nextLine().trim();
 
                     if (splType.equals("1")) {
-                        saveData.append("===Metode Eliminasi Gauss===\n\n");
+                        saveData.append("===SPL Metode Eliminasi Gauss===\n\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
@@ -54,7 +54,7 @@ public class App {
                         System.out.println(SPLSolver.eliminasiGauss(augmented, saveData));
 
                     } else if (splType.equals("2")) {
-                        saveData.append("===Metode Eliminasi Gauss-Jordan===\n\n");
+                        saveData.append("===SPL Metode Eliminasi Gauss-Jordan===\n\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
                             System.out.println("Input SPL gagal. Kembali ke menu utama.");
@@ -63,7 +63,7 @@ public class App {
                         System.out.println(SPLSolver.eliminasiGaussJordan(augmented, saveData));
 
                     } else if (splType.equals("3")) {
-                        saveData.append("===Metode Cramer===\n\n");
+                        saveData.append("===SPL Metode Cramer===\n\n");
                         System.out.println("Metode Cramer dipilih.");
                         System.out.println("Pilih metode pencarian determinan: ");
                         System.out.println("1. Metode Reduksi Baris");
@@ -101,7 +101,7 @@ public class App {
                         }
 
                     } else if (splType.equals("4")) {
-                        saveData.append("===Metode Matriks Balikan===\n\n");
+                        saveData.append("===SPL Metode Matriks Balikan===\n\n");
                         System.out.println("Metode Matriks Balikan dipilih.");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
@@ -135,21 +135,35 @@ public class App {
 
                     String detType = sc.nextLine().trim();
                     if (detType.equals("1")) {
-                        Matrix A = Input.inputInverseDeterminan(sc);
+                        saveData.append("===Determinan Metode Reduksi Baris===\n\n");
+                        Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahReduksiBaris(A);
-                        result.displayLangkah();
+                        try {
+                            DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahReduksiBaris(A,
+                                    saveData);
+                            result.displayLangkah();
+                        } catch (Exception e) {
+                            System.out.println("Error: " + e.getMessage());
+                            continue;
+                        }
                     } else if (detType.equals("2")) {
-                        Matrix A = Input.inputInverseDeterminan(sc);
+                        saveData.append("===Determinan Metode Ekpansi Kofaktor Baris===\n\n");
+                        Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahEkspansiKofaktor(A);
-                        result.displayLangkah();
+                        try {
+                            DeterminanSolver.DeterminantResult result = DeterminanSolver.langkahEkspansiKofaktor(A,
+                                    saveData);
+                            result.displayLangkah();
+                        } catch (Exception e) {
+                            System.out.println("Error: " + e.getMessage());
+                            continue;
+                        }
                     } else {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
                         continue;
@@ -168,26 +182,42 @@ public class App {
 
                     String detType = sc.nextLine().trim();
                     if (detType.equals("1")) {
-                        Matrix A = Input.inputInverseDeterminan(sc);
+                        saveData.append("===Inverse Metode Augment===\n\n");
+                        Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        Matrix result = InverseSolver.inverseMetodeAugment(A);
-                        if (result != null) {
-                            System.out.println("\nMatriks Hasil Invers:");
-                            System.out.println(Matrix.matrixToString(result));
+                        try {
+                            Matrix result = InverseSolver.inverseMetodeAugment(A);
+                            if (result != null) {
+                                System.out.println("\nMatriks Hasil Invers:");
+                                System.out.println(Matrix.matrixToString(result));
+                                saveData.append("\n===Matriks Hasil Invers Metode Augment===\n");
+                                saveData.append(Matrix.matrixToString(result));
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Error: " + e.getMessage());
+                            saveData.append("\n" + e.getMessage());
                         }
                     } else if (detType.equals("2")) {
-                        Matrix A = Input.inputInverseDeterminan(sc);
+                        saveData.append("===Inverse Metode Adjoint===\n\n");
+                        Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
-                        Matrix result = InverseSolver.inverseMetodeAdjoin(A);
-                        if (result != null) {
-                            System.out.println("\nMatriks Hasil Invers:");
-                            System.out.println(Matrix.matrixToString(result));
+                        try {
+                            Matrix result = InverseSolver.inverseMetodeAdjoin(A);
+                            if (result != null) {
+                                System.out.println("\nMatriks Hasil Invers:");
+                                System.out.println(Matrix.matrixToString(result));
+                                saveData.append("\n===Matriks Hasil Invers Metode Adjoin===\n");
+                                saveData.append(Matrix.matrixToString(result));
+                            }
+                        } catch (Exception e) {
+                            System.out.println("Error: " + e.getMessage());
+                            continue;
                         }
                     } else {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
@@ -205,14 +235,19 @@ public class App {
                     }
                     String interpType = sc.nextLine().trim();
                     if (interpType.equals("1")) {
+                        saveData.append("===Interpolasi Metode Polinom===\n\n");
+
                         double[] range = new double[2];
-                        Matrix A = Input.inputInterpolasi(sc, range);
+                        Matrix A = Input.inputInterpolasi(sc, range, saveData);
+
+                        saveData.append("\n===Domain Interpolasi===\n");
+                        saveData.append("[" + range[0] + "," + range[1] + "]\n");
                         if (A == null) {
                             System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                             continue;
                         }
                         InterpolasiSolver solver = new InterpolasiSolver(A);
-                        double[] koefisien = solver.interpolasiPolinom();
+                        double[] koefisien = solver.interpolasiPolinom(saveData);
 
                         while (true) {
                             try {

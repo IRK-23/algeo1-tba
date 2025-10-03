@@ -51,7 +51,7 @@ public class DeterminanSolver {
         return det;
     }
 
-    public static DeterminantResult langkahEkspansiKofaktor(Matrix matrix) {
+    public static DeterminantResult langkahEkspansiKofaktor(Matrix matrix, StringBuilder saveData) {
         if (matrix.getBaris() != matrix.getKolom()) {
             throw new IllegalArgumentException(
                     "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
@@ -67,11 +67,13 @@ public class DeterminanSolver {
         langkah.add("");
         langkah.add("=== HASIL DETERMINAN ===");
         langkah.add("Determinan = " + Matrix.formatAngka(hasil));
+        saveData.append("\n=== HASIL DETERMINAN ===\n");
+        saveData.append("Determinan = " + Matrix.formatAngka(hasil));
 
         return new DeterminantResult(hasil, langkah);
     }
 
-    public static DeterminantResult langkahReduksiBaris(Matrix matrix) {
+    public static DeterminantResult langkahReduksiBaris(Matrix matrix, StringBuilder saveData) {
         if (matrix.getBaris() != matrix.getKolom()) {
             throw new IllegalArgumentException(
                     "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
@@ -94,6 +96,7 @@ public class DeterminanSolver {
 
             if (copy.getElement(pivotRow, i) == 0) {
                 langkah.add("Pivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
+                saveData.append("\nPivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
                 det = 0;
                 return new DeterminantResult(det, langkah);
             }
@@ -164,6 +167,8 @@ public class DeterminanSolver {
         langkah.add("=== HASIL DETERMINAN ===");
         langkah.add("Matriks segitiga atas:");
         langkah.add(Matrix.matrixToString(copy));
+        saveData.append("\n=== HASIL DETERMINAN ===");
+        saveData.append("\nDeterminan = perkalian elemen diagonal utama = " + Matrix.formatAngka(det));
         langkah.add("Determinan = perkalian elemen diagonal utama = " + Matrix.formatAngka(det));
 
         return new DeterminantResult(det, langkah);
