@@ -7,7 +7,7 @@ public class InterpolasiSolver {
         this.polinomial = polinomial;
     }
 
-    public double[] interpolasiPolinom() {
+    public double[] interpolasiPolinom(StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
         sb.append("=== INTERPOLASI POLINOM ===\n");
 
@@ -18,12 +18,16 @@ public class InterpolasiSolver {
 
         if (barisTerpakai != mat.getKolom() - 1) {
             sb.append("ERROR: Sistem tidak memiliki solusi unik!\n");
+            saveData.append("Sistem tidak memiliki solusi unik!\n");
             return new double[0];
         }
 
         double[] solusi = SPLSolver.subtitusiBalik(mat, barisTerpakai);
         sb.append("\nHasil Interpolasi Polinom:\n");
         sb.append("P(x) = ").append(formatPolinomial(solusi)).append("\n");
+
+        saveData.append("\n===Hasil Interpolasi Polinom===\n");
+        saveData.append("P(x) = ").append(formatPolinomial(solusi)).append("\n");
 
         System.out.println(sb.toString());
         return solusi;
@@ -101,6 +105,11 @@ public class InterpolasiSolver {
         }
 
         return new Matrix(augmented);
+    }
+
+    public static Matrix buatMatriksSplina(double[][] points) {
+        int n = points.length;
+
     }
 }
 
