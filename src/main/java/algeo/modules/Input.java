@@ -58,6 +58,151 @@ public class Input {
         }
     }
 
+    public static double[][] inputTitikSplina(Scanner sc, StringBuilder saveData) {
+        System.out.println("Pilih metode input titik data (x, y):");
+        System.out.println("1. Manual");
+        System.out.println("2. File");
+        System.out.print("Masukkan perintah: ");
+        String scanner = sc.nextLine();
+
+        if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
+            return inputManualPoints(sc, saveData);
+        } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
+            System.out.println("Input dari file untuk interpolasi belum diimplementasikan.");
+            return inputFilePoints(sc, saveData);
+        } else {
+            System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+            return null;
+        }
+    }
+
+    public static double[][] inputManualPoints(Scanner sc, StringBuilder saveData) {
+        try {
+            System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
+
+            List<double[]> points = new ArrayList<>();
+            int lineNumber = 0;
+            saveData.append("=== Input ===\n");
+
+            while (true) {
+                String line = sc.nextLine().trim();
+
+                if (line.equalsIgnoreCase("end")) {
+                    break;
+                }
+
+                if (line.trim().isEmpty()) {
+                    System.out.println("Baris kosong diabaikan.");
+                    continue;
+                }
+
+                saveData.append(line + "\n");
+
+                lineNumber++;
+                String[] tokens = line.split("\\s+");
+
+                if (tokens.length != 2) {
+                    System.out.println("Setiap baris harus berisi tepat 2 nilai (x dan y) pada baris " + lineNumber);
+                    continue;
+                }
+
+                double[] point = new double[2];
+
+                for (int i = 0; i < 2; i++) {
+                    point[i] = parseToken(tokens[i]);
+                }
+                points.add(point);
+
+                if (points.size() > 11) {
+                    System.out.println("Input maksimal 12 titik tercapai. Baris berikutnya diabaikan.");
+                    break;
+                }
+            }
+
+            if (points.isEmpty()) {
+                System.out.println("Tidak ada data yang dimasukkan.");
+                return null;
+            }
+
+            int nPoints = points.size();
+            // Splina Kubik Natural/Bezier minimal memerlukan 3 titik
+            if (nPoints < 3) {
+                System.out.println(
+                        "Splina Bezier Kubik minimal memerlukan 3 titik data. Ditemukan " + nPoints + " titik.");
+                return null;
+            }
+
+            double[][] matrixData = new double[nPoints][2];
+            for (int i = 0; i < nPoints; i++) {
+                matrixData[i] = points.get(i);
+            }
+
+            return matrixData;
+
+        } catch (Exception e) {
+            System.out.println("Error membaca input manual: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static double[][] inputFilePoints(Scanner sc, StringBuilder saveData) {
+        System.out.println("Masukkan nama file (termasuk ekstensi .txt): ");
+        String filename = sc.nextLine().trim();
+        System.out.println("Membaca file: " + filename);
+
+        List<double[]> points = new ArrayList<>();
+        int lineNumber = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader("test/" + filename))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                lineNumber++;
+                line = line.trim();
+                if (line.isEmpty()) {
+                    System.out.println("Baris kosong diabaikan.");
+                    continue;
+                }
+
+                saveData.append(line + "\n");
+                String[] tokens = line.split("\\s+");
+                if (tokens.length != 2) {
+                    throw new Exception("Setiap baris harus berisi tepat 2 nilai (x dan y) pada baris " + lineNumber);
+                }
+
+                double[] point = new double[2];
+                for (int i = 0; i < 2; i++) {
+                    point[i] = parseToken(tokens[i]);
+                }
+                points.add(point);
+
+                if (points.size() > 1000) {
+                    System.out.println("Input maksimal 1001 baris (1001 Titik) tercapai.");
+                    break;
+                }
+            }
+
+            if (points.isEmpty()) {
+                System.out.println("Tidak ada data yang dimasukkan.");
+                return null;
+            }
+
+            int nPoints = points.size();
+            if (nPoints < 3) {
+                System.out.println(
+                        "Splina Bezier Kubik minimal memerlukan 3 titik data. Ditemukan " + nPoints + " titik.");
+                return null;
+            }
+
+            double[][] matrixData = new double[nPoints][2];
+            for (int i = 0; i < nPoints; i++) {
+                matrixData[i] = points.get(i);
+            }
+            return matrixData;
+        } catch (Exception e) {
+            System.out.println("Error membaca file: " + e.getMessage());
+            return null;
+        }
+    }
+
     public static Matrix inputManualInterpolasiPolinomial(Scanner sc, double[] range, StringBuilder saveData) {
         System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
 
@@ -108,7 +253,7 @@ public class Input {
                 }
 
                 if (points.size() > 11) {
-                    System.out.println("Input maksmial 11 titik tercapai.");
+                    System.out.println("Input maksimal 11 titik tercapai.");
                     break;
                 }
             }
@@ -174,6 +319,10 @@ public class Input {
                     }
                 }
 
+                if (points.size() > 1000) {
+                    System.out.println("Input maksimal 1001 baris (1001 Titik) tercapai.");
+                    break;
+                }
             }
 
             if (points.isEmpty()) {
@@ -239,7 +388,7 @@ public class Input {
                 rows.add(row);
 
                 if (rows.size() > 11) {
-                    System.out.println("Input maksmial 11 baris (11 persamaan) tercapai.");
+                    System.out.println("Input maksimal 11 baris (11 persamaan) tercapai.");
                     break;
                 }
             }
@@ -304,6 +453,10 @@ public class Input {
                     row[i] = parseToken(tokens[i]);
                 }
                 rows.add(row);
+                if (rows.size() > 1000) {
+                    System.out.println("Input maksimal 1001 baris (1001 persamaan) tercapai.");
+                    break;
+                }
             }
 
             if (rows.isEmpty()) {
@@ -435,26 +588,15 @@ public class Input {
 
                 double[] row = new double[tokens.length];
                 for (int i = 0; i < tokens.length; i++) {
-                    String token = tokens[i];
-                    if (token.contains("/")) {
-                        String[] fracStrings = token.split("/");
-                        if (fracStrings.length != 2) {
-                            throw new Exception(
-                                    "Format pecahan tidak valid pada baris " + token);
-                        }
-
-                        double num = Double.parseDouble(fracStrings[0]);
-                        double den = Double.parseDouble(fracStrings[1]);
-
-                        if (den == 0) {
-                            throw new Exception("Penyebut tidak boleh nol pada baris " + token);
-                        }
-                        row[i] = num / den;
-                    } else {
-                        row[i] = Double.parseDouble(token);
-                    }
+                    row[i] = parseToken(tokens[i]);
                 }
                 rows.add(row);
+
+                if (rows.size() > 1000) {
+                    System.out.println("Input maksimal 1001 baris (1001 persamaan) tercapai.");
+                    break;
+                }
+
             }
 
             if (rows.isEmpty()) {
@@ -479,7 +621,7 @@ public class Input {
         }
     }
 
-    private static double parseToken(String token) throws Exception {
+    public static double parseToken(String token) throws Exception {
         // Normalisasi simbol minus dan koma
         token = token
                 .replace("−", "-") // Unicode minus
