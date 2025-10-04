@@ -372,18 +372,19 @@ public class App {
                     }
 
                     try {
-                        String polynomialRegressionRes = RegresiSolver.regresiPolinomialBerganda(A, derajat);
-                        if (polynomialRegressionRes != null) {
+                        RegresiSolver.RegressionResult hasilRegresi = RegresiSolver.regresiPolinomialBerganda(A, derajat);
+                        if (hasilRegresi.equation != null) {
                             saveData.append("\n=== Persamaan Regresi Polinomial Berganda ===\n");
-                            saveData.append(polynomialRegressionRes);
+                            saveData.append(hasilRegresi.equation);
                             isSave = true;
                         }
+                        RegresiSolver.evaluasiModel(hasilRegresi.beta, hasilRegresi.termExponents, A.getKolom() - 1, sc);
                     } catch (Exception e) {
                         System.out.println("Error: " + e.getMessage());
                         saveData.append("\n" + e.getMessage());
                         continue;
                     }
-                    
+
                 } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
                     System.out.println("Keluar dari TBA System.");
                     break;

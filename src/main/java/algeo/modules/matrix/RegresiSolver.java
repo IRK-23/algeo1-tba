@@ -2,6 +2,7 @@ package algeo.modules.matrix;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Scanner;
 import java.util.Collections;
 
 public class RegresiSolver {
@@ -75,7 +76,19 @@ public class RegresiSolver {
         return sb.toString();
     }
     
-    public static String regresiPolinomialBerganda(Matrix M, int derajat) {
+    public static class RegressionResult {
+        public Matrix beta;
+        public List<int[]> termExponents;
+        public String equation;
+
+        public RegressionResult(Matrix b, List<int[]> t, String eq) {
+            beta = b;
+            termExponents = t;
+            equation = eq;
+        }
+    }    
+
+    public static RegressionResult regresiPolinomialBerganda(Matrix M, int derajat) {
 
         System.out.println("\n=====Mencari Regresi Polinomial Berganda=====");
         System.out.println("Jumlah data: " + M.getBaris());
@@ -181,6 +194,65 @@ public class RegresiSolver {
         String persamaan = buildEquationString(Res, kombinasi);
         System.out.println(persamaan);
 
-        return persamaan;
+        return new RegressionResult(Res, kombinasi, persamaan);
+    }
+
+    public static void evaluasiModel(Matrix beta, List<int[]> resepSuku, int jumlahVariabel, Scanner sc) {
+        while (true) {
+            System.out.print("\nApakah Anda ingin mengevaluasi model? (Y/n): ");
+            String jawaban = sc.nextLine().trim();
+
+            if (!jawaban.equalsIgnoreCase("Y")) {
+                System.out.println("Selesai.");
+                break;
+            }
+
+            // Meminta Input Variabel Independen (x)
+            double[] xBaru = new double[jumlahVariabel];
+            System.out.println("Masukkan nilai variabel independen yang baru untuk prediksi nilai variabel dependen");
+            System.out.println("Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung galat");
+            System.out.println("Masukkan nilai untuk setiap variabel independen:");
+            for (int i = 0; i < jumlahVariabel; i++) {
+                while (true) {
+                    try {
+                        System.out.print("  Masukkan nilai untuk x" + (i + 1) + ": ");
+                        String val = sc.nextLine().replace(',', '.');
+                        xBaru[i] = Double.parseDouble(val);
+                        break;
+                    } catch (NumberFormatException e) {
+                        System.out.println("    Error: Input harus berupa angka. Silakan coba lagi.");
+                    }
+                }
+            }
+
+            // Menghitung Nilai Prediksi
+            double yPrediksi = 0;
+            for (int i = 0; i < beta.getBaris(); i++) {
+                double koefisien = beta.getElement(i, 0);
+                int[] pangkat = resepSuku.get(i);
+                
+                double nilaiSuku = 1.0;
+                for (int k = 0; k < jumlahVariabel; k++) {
+                    nilaiSuku *= Math.pow(xBaru[k], pangkat[k]);
+                }
+                yPrediksi += koefisien * nilaiSuku;
+            }
+
+            System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.4f", yPrediksi));
+
+            // Menghitung Galat/Sisaan
+            System.out.print("\nMasukkan nilai y sesuai dengan data untuk menghilangkan data (kosongkan jika tidak ada): ");
+            String yAktualStr = sc.nextLine().trim();
+            if (!yAktualStr.isEmpty()) {
+                try {
+                    double yAktual = Double.parseDouble(yAktualStr.replace(',', '.'));
+                    double galat = yAktual - yPrediksi;
+                    System.out.println(String.format(Locale.US, "Nilai y aktual: %.4f", yAktual));
+                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.4f", Math.abs(galat)));
+                } catch (NumberFormatException e) {
+                    System.out.println("Input y aktual tidak valid, perhitungan galat dilewati.");
+                }
+            }
+        }
     }
 }
