@@ -130,4 +130,46 @@ public class Matrix {
             return df.format(angka);
         }
     }
+
+    public static Matrix transpose(Matrix M) {
+        int n = M.getBaris();
+        int m = M.getKolom();
+        Matrix transposed = new Matrix(m, n);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                transposed.setElement(j, i, M.getElement(i, j));
+            }
+        }
+        return transposed;
+    }
+
+    public static Matrix kali(Matrix A, Matrix B){
+        if (A.getKolom() != B.getBaris()){
+            throw new IllegalArgumentException("Jumlah kolom matriks A harus sama dengan jumlah baris matriks B.");
+        }
+        else{
+            int n = A.getBaris();
+            int m = B.getKolom();
+            int p = A.getKolom();
+            Matrix C = new Matrix(n, m);
+            for(int i = 0 ; i < n ; i++){
+                for(int j = 0 ; j < m ; j++){
+                    double sum = 0.0;
+                    for(int k = 0 ; k < p ; k++){
+                        sum += A.getElement(i, k) * B.getElement(k, j);
+                    }
+                    C.setElement(i, j, sum);
+                }
+            }
+            return C;
+        }
+    }
+
+    public static void printAugmentedMatrix(Matrix augmented) {
+        int n = augmented.getBaris(); // Ukuran matriks asli
+        String matriksAsString = Matrix.matrixToString(augmented);
+        String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + n + "})", "$1  |");
+
+        System.out.println(formatted);
+    }
 }

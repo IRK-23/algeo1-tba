@@ -8,6 +8,7 @@ import java.util.List;
 
 import algeo.modules.matrix.InterpolasiSolver;
 import algeo.modules.matrix.Matrix;
+import algeo.modules.matrix.RegresiSolver;
 
 public class Input {
     public static Matrix inputSPL(Scanner sc, StringBuilder saveData) {
@@ -72,6 +73,50 @@ public class Input {
             return inputFilePoints(sc, saveData);
         } else {
             System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+            return null;
+        }
+    }
+
+    public static RegressionInput inputRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        System.out.println("Pilih metode input:");
+        System.out.println("1. Manual");
+        System.out.println("2. File");
+        System.out.print("Masukkan perintah: ");
+        String pilihan = sc.nextLine();
+
+        if (pilihan.equals("1") || pilihan.equalsIgnoreCase("Manual")) {
+            
+            Matrix dataMatrix = inputManualRegresiPolinomialBerganda(sc, saveData); // Panggil versi manual
+            if (dataMatrix == null) return null;
+
+            // Validasi derajat
+            int derajat = -1;
+            while (true) {
+                System.out.print("\nMasukkan derajat regresi (integer >= 1): ");
+                String line = sc.nextLine();
+                try {
+                    derajat = Integer.parseInt(line.trim());
+                    // Validasi p <= n
+                    int n = dataMatrix.getBaris();
+                    int k = dataMatrix.getKolom() - 1;
+                    int p = RegresiSolver.generateKombinasiExp(k, derajat).size();
+
+                    if (p > n) {
+                        System.out.println("Error: Derajat terlalu tinggi. Butuh minimal " + p + " data, sementara hanya ada " + n + ".");
+                    } else {
+                        saveData.append("Derajat: " + derajat + "\n");
+                        break; 
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Error: Input bukan integer.");
+                }
+            }
+            return new RegressionInput(dataMatrix, derajat);
+
+        } else if (pilihan.equals("2") || pilihan.equalsIgnoreCase("File")) {
+            return inputFileRegresiPolinomialBerganda(sc, saveData); 
+        } else {
+            System.out.println("Perintah tidak valid.");
             return null;
         }
     }
@@ -152,7 +197,7 @@ public class Input {
 
         List<double[]> points = new ArrayList<>();
         int lineNumber = 0;
-        try (BufferedReader br = new BufferedReader(new FileReader("test/" + filename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lineNumber++;
@@ -285,7 +330,7 @@ public class Input {
 
         List<double[]> points = new ArrayList<>();
         int lineNumber = 0;
-        try (BufferedReader br = new BufferedReader(new FileReader("test/" + filename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lineNumber++;
@@ -423,7 +468,7 @@ public class Input {
         int ekspektasiKolom = -1;
         int lineNumber = 0;
 
-        try (BufferedReader br = new BufferedReader(new FileReader("test/" + filename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lineNumber++;
@@ -521,11 +566,6 @@ public class Input {
                 }
 
                 rows.add(row);
-
-                if (rows.size() >= ekspektasiKolom) {
-                    System.out.println("Input maksimal " + ekspektasiKolom + " baris tercapai.");
-                    break;
-                }
             }
 
             if (rows.isEmpty()) {
@@ -561,7 +601,7 @@ public class Input {
         int ekspektasiKolom = -1;
         int lineNumber = 0;
 
-        try (BufferedReader br = new BufferedReader(new FileReader("test/" + filename))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
             String line;
             while ((line = br.readLine()) != null) {
                 lineNumber++;
@@ -621,6 +661,169 @@ public class Input {
         }
     }
 
+    public static Matrix inputManualRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        System.out.print("Masukkan matriks dengan ukuran kolom maksimum adalah 6 (5 variabel independen + 1 variable dependen)\n");
+        System.out.print("Masukkan elemen matriks baris demi baris (ketik 'end' untuk selesai):\n");
+
+        List<double[]> rows = new ArrayList<>();
+
+        int ekspektasiKolom = -1;
+        int lineNumber = 0;
+
+        try {
+            while (true) {
+                String line = sc.nextLine().trim();
+
+                if (line.equalsIgnoreCase("end")) {
+                    break;
+                }
+
+                if (line.trim().isEmpty()) {
+                    System.out.println("Baris kosong diabaikan.");
+                    continue;
+                }
+                saveData.append(line + "\n");
+                lineNumber++;
+                String[] tokens = line.split("\\s+");
+
+                if (ekspektasiKolom == -1) {
+                    ekspektasiKolom = tokens.length;
+                    if (ekspektasiKolom > 6) {
+                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 6 elemen saja");
+                    }
+                } else if (tokens.length != ekspektasiKolom) {
+                    throw new Exception("Jumlah kolom tidak konsisten pada baris " + lineNumber + ". Diharapkan "
+                            + ekspektasiKolom + " kolom.");
+                }
+
+                double[] row = new double[tokens.length];
+
+                for (int i = 0; i < tokens.length; i++) {
+                    row[i] = parseToken(tokens[i]);
+                }
+
+                rows.add(row);
+            }
+
+            if (rows.isEmpty()) {
+                System.out.println("Tidak ada data yang dimasukkan.");
+                return null;
+            }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            return null;
+        }
+
+        int nBaris = rows.size();
+
+        int nKolom = rows.get(0).length;
+
+        double[][] matrixData = new double[nBaris][nKolom];
+        for (int i = 0; i < nBaris; i++) {
+            matrixData[i] = rows.get(i);
+        }
+        return new Matrix(matrixData);
+    }
+
+    public static class RegressionInput {
+        public final Matrix dataMatrix;
+        public final int derajat;
+
+        public RegressionInput(Matrix matrix, int degree) {
+            this.dataMatrix = matrix;
+            this.derajat = degree;
+        }
+    }
+
+    public static RegressionInput inputFileRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        System.out.println("File .txt harus berisi data matriks dengan ukuran kolom maksimum adalah 6 dan diakhiri dengan 1 baris berisi derajat regresi.");
+        System.out.print("Masukkan path file (misal: test/data.txt): ");
+        String filename = sc.nextLine().trim();
+        saveData.append("Membaca file: " + filename + "\n");
+        System.out.println("Membaca file: " + filename);
+
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (!line.isEmpty()) {
+                    lines.add(line);
+                }
+            }
+
+            if (lines.size() < 2) {
+                throw new Exception("File harus berisi setidaknya 1 baris data dan 1 baris derajat.");
+            }
+
+            String barisDerajat = lines.remove(lines.size() - 1);
+            int derajat = Integer.parseInt(barisDerajat);
+            saveData.append("\nDerajat Polinomial dari file: " + derajat + "\n\n");
+            
+            // Proses sisa matriks sebagai matriks
+            List<double[]> rows = new ArrayList<>();
+            int ekspektasiKolom = -1;
+            
+            for(int i = 0; i < lines.size(); i++) {
+                String matrixLine = lines.get(i);
+                saveData.append(matrixLine + "\n");
+                String[] tokens = matrixLine.split("\\s+");
+
+                if (ekspektasiKolom == -1) {
+                    ekspektasiKolom = tokens.length;
+                    if (ekspektasiKolom > 6) {
+                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 6.");
+                    }
+                } else if (tokens.length != ekspektasiKolom) {
+                    throw new Exception("Jumlah kolom tidak konsisten pada baris " + (i + 1));
+                }
+                
+                double[] row = new double[tokens.length];
+                for (int j = 0; j < tokens.length; j++) {
+                    row[j] = Double.parseDouble(tokens[j].replace(',', '.'));
+                }
+                rows.add(row);
+            }
+            
+            if (rows.isEmpty()) {
+                throw new Exception("Tidak ada data matriks yang valid di dalam file.");
+            }
+            
+            // Validasi p <= n
+            int n = rows.size();
+            int k = rows.get(0).length - 1;
+            int p = RegresiSolver.generateKombinasiExp(k, derajat).size();
+
+            System.out.println("\nMemvalidasi data dari file...");
+            System.out.println("  Jumlah data (n) = " + n);
+            System.out.println("  Jumlah koefisien yang dibutuhkan (p) = " + p);
+
+            if (p > n) {
+                throw new Exception("Derajat (" + derajat + ") terlalu tinggi. Butuh minimal " + p + " data, sementara hanya ada " + n + ".");
+            }
+            System.out.println("Validasi berhasil (n >= p).");
+
+            // Buat objek Matriks
+            double[][] matrixData = new double[rows.size()][rows.get(0).length];
+            for (int i = 0; i < rows.size(); i++) {
+                matrixData[i] = rows.get(i);
+            }
+            Matrix dataMatrix = new Matrix(matrixData);
+            
+            return new RegressionInput(dataMatrix, derajat);
+
+        } catch (java.io.FileNotFoundException e) {
+            System.out.println("Error: File '" + filename + "' tidak ditemukan.");
+            return null;
+        } catch (NumberFormatException e) {
+            System.out.println("Error: Terdapat data non-numerik atau format derajat salah.");
+            return null;
+        } catch (Exception e) {
+            System.out.println("Error membaca file: " + e.getMessage());
+            return null;
+        }
+    }
+    
     public static double parseToken(String token) throws Exception {
         // Normalisasi simbol minus dan koma
         token = token

@@ -4,14 +4,6 @@ import java.util.Locale;
 
 public class InverseSolver {
 
-    public static void printAugmentedMatrix(Matrix augmented) {
-        int n = augmented.getBaris(); // Ukuran matriks asli
-        String matriksAsString = Matrix.matrixToString(augmented);
-        String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + n + "})", "$1  |");
-
-        System.out.println(formatted);
-    }
-
     public static Matrix createSubmatrix(Matrix M, int removedRow, int removedCol) {
         int n = M.getBaris();
         Matrix subMatrix = new Matrix(n - 1, n - 1);
@@ -29,18 +21,6 @@ public class InverseSolver {
             r++;
         }
         return subMatrix;
-    }
-
-    public static Matrix transpose(Matrix M) {
-        int n = M.getBaris();
-        int m = M.getKolom();
-        Matrix transposed = new Matrix(m, n);
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                transposed.setElement(j, i, M.getElement(i, j));
-            }
-        }
-        return transposed;
     }
 
     public static Matrix inverseMetodeAugment(Matrix M) {
@@ -61,7 +41,7 @@ public class InverseSolver {
             }
         }
         System.out.println("Matriks Augmented Awal [M | I]:");
-        printAugmentedMatrix(augmented);
+        Matrix.printAugmentedMatrix(augmented);
         System.out.println("----------------------------------------");
 
         // Proses eliminasi Gauss-Jordan
@@ -73,7 +53,7 @@ public class InverseSolver {
                 if (pivotRow != i) {
                     System.out.println(String.format("\n-> Tukar R%d dengan R%d", i + 1, pivotRow + 1));
                     Matrix.tukarBaris(augmented, i, pivotRow);
-                    printAugmentedMatrix(augmented);
+                    Matrix.printAugmentedMatrix(augmented);
                 }
                 // Menjadikan elemen pivot = 1
                 double pivot = augmented.getElement(i, i);
@@ -84,7 +64,7 @@ public class InverseSolver {
                 for (int j = i; j < 2 * n; j++) {
                     augmented.setElement(i, j, augmented.getElement(i, j) / pivot);
                 }
-                printAugmentedMatrix(augmented);
+                Matrix.printAugmentedMatrix(augmented);
             }
 
             // Membuat elemen di kolom pivot selain di baris i menjadi 0
@@ -96,7 +76,7 @@ public class InverseSolver {
                         double value = augmented.getElement(k, j) - factor * augmented.getElement(i, j);
                         augmented.setElement(k, j, value);
                     }
-                    printAugmentedMatrix(augmented);
+                    Matrix.printAugmentedMatrix(augmented);
                 }
             }
             System.out.println("----------------------------------------");
@@ -146,7 +126,7 @@ public class InverseSolver {
         System.out.println("\n Hasil Matriks Kofaktor:");
         System.out.println(Matrix.matrixToString(matriksKofaktor));
 
-        Matrix matriksAdjoin = transpose(matriksKofaktor);
+        Matrix matriksAdjoin = Matrix.transpose(matriksKofaktor);
         System.out.println("\n Melakukan tranpose pada Matriks Kofaktor");
         System.out.println(Matrix.matrixToString(matriksAdjoin));
 

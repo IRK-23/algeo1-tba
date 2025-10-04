@@ -321,24 +321,49 @@
 // }
 // double x = Input.parseToken(line);
 
-// System.out.println(InterpolasiSolver.evaluasiSplinaBezier(x));
-// } catch (Exception e) {
-// System.out.println("Input tidak valid. Silakan coba lagi.");
-// }
-// }
-// isSave = true;
-// } else {
-// System.out.println("Perintah tidak valid. Kembali ke menu utama.");
-// continue;
-// }
-// } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
-// System.out.println("=== Modul Regresi Linier Berganda ===");
-// } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
-// System.out.println("Keluar dari TBA System.");
-// break;
-// } else {
-// System.out.println("Perintah tidak valid. Silakan coba lagi.");
-// }
+                //                 System.out.println(InterpolasiSolver.evaluasiSplinaBezier(x));
+                //             } catch (Exception e) {
+                //                 System.out.println("Input tidak valid. Silakan coba lagi.");
+                //             }
+                //         }
+                //         isSave = true;
+                //     } else {
+                //         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                //         continue;
+                //     }
+                // } else if (command.equals("5") || command.equalsIgnoreCase("Regresi")) {
+                //     System.out.println("=== Modul Regresi Polinomial Berganda ===");
+                //     saveData.append("=== Regresi Polinomial Berganda ===\n\n");
+                //     saveData.append("=== Input ===\n");
+                //     Input.RegressionInput inputData = Input.inputRegresiPolinomialBerganda(sc, saveData);
+                //     if (inputData == null) {
+                //         System.out.println("Input Matriks gagal. Kembali ke menu utama.");
+                //         continue;
+                //     }
+
+                //     Matrix A = inputData.dataMatrix;
+                //     int derajat = inputData.derajat;
+                    
+                //     try {
+                //         RegresiSolver.RegressionResult hasilRegresi = RegresiSolver.regresiPolinomialBerganda(A, derajat);
+                //         if (hasilRegresi.equation != null) {
+                //             saveData.append("\n=== Persamaan Regresi Polinomial Berganda ===\n");
+                //             saveData.append(hasilRegresi.equation);
+                //             isSave = true;
+                //         }
+                //         RegresiSolver.evaluasiModel(hasilRegresi.beta, hasilRegresi.termExponents, A.getKolom() - 1, sc);
+                //     } catch (Exception e) {
+                //         System.out.println("Error: " + e.getMessage());
+                //         saveData.append("\n" + e.getMessage());
+                //         continue;
+                //     }
+
+                // } else if (command.equals("6") || command.equalsIgnoreCase("exit")) {
+                //     System.out.println("Keluar dari TBA System.");
+                //     break;
+                // } else {
+                //     System.out.println("Perintah tidak valid. Silakan coba lagi.");
+                // }
 
 // System.out.println();
 // System.out.println("Apakah anda ingin menyimpan data? [Y / n] : ");
