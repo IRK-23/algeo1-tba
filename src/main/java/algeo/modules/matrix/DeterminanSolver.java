@@ -58,7 +58,7 @@ public class DeterminanSolver {
         }
 
         List<String> langkah = new ArrayList<>();
-        langkah.add("=== PERHITUNGAN DETERMINAN METODE EKSPANSI KOFAKTOR ===");
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE EKSPANSI KOFAKTOR ===\n");
         langkah.add("Matriks awal (" + matrix.getBaris() + "x" + matrix.getKolom() + "):");
         langkah.add(Matrix.matrixToString(matrix));
         langkah.add("");
@@ -84,7 +84,7 @@ public class DeterminanSolver {
         double det = 1;
         List<String> langkah = new ArrayList<>();
 
-        langkah.add("=== PERHITUNGAN DETERMINAN METODE REDUKSI BARIS / OBE ===");
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE REDUKSI BARIS / OBE ===\n");
         langkah.add("Matriks awal (" + copy.getBaris() + "x" + copy.getKolom() + "):");
         langkah.add(Matrix.matrixToString(copy));
         langkah.add("");

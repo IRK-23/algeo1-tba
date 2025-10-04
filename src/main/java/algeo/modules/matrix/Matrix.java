@@ -112,6 +112,7 @@ public class Matrix {
             if (i < baris - 1)
                 sb.append("\n");
         }
+        sb.append("\n");
         return sb.toString();
     }
 
@@ -119,7 +120,7 @@ public class Matrix {
         if (Math.abs(angka) < 1e-10)
             angka = 0;
 
-        Locale locale = Locale.US;    
+        Locale locale = Locale.US;
 
         if (angka % 1 == 0) {
             return String.format(locale, "%.0f", angka);
