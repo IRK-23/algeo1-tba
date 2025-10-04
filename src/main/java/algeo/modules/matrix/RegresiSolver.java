@@ -1,8 +1,184 @@
 package algeo.modules.matrix;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Collections;
 
 public class RegresiSolver {
-    public String regresiLinierBerganda() {
-        // TODO: Implementasi regresi linier berganda
-        throw new UnsupportedOperationException("Regresi Linier Berganda belum diimplementasi.");
+
+    public static List<int[]> generateKombinasiExp(int n, int derajat){
+        List<int[]> kombinasi = new ArrayList<>();
+        int[] currentKombinasi = new int[n];
+        generateKombinasiRec(0, derajat, currentKombinasi, kombinasi);
+        Collections.sort(kombinasi, (a, b) -> {
+            int sumA = 0 ; for(int x : a) sumA += x;
+            int sumB = 0; for(int y: b) sumB += y;
+            if (sumA != sumB) return Integer.compare(sumA, sumB);
+            for (int i = 0; i < a.length; i++) {
+                if (a[i] != b[i]) return Integer.compare(b[i], a[i]);
+            }
+            return 0;
+        });
+        return kombinasi;
+    }
+
+    public static void generateKombinasiRec(int index, int derajat, int[] currentKombinasi, List<int[]> kombinasi){
+        if (index == currentKombinasi.length){
+            kombinasi.add(currentKombinasi.clone());
+            return;
+        }
+
+        for (int i = 0 ; i <= derajat ; i++){
+            currentKombinasi[index] = i;
+            generateKombinasiRec(index + 1, derajat-i, currentKombinasi, kombinasi);
+        }
+    }
+    
+    public static String buildEquationString(Matrix beta, List<int[]> termExponents) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("y = ");
+
+        for (int i = 0; i < beta.getBaris(); i++) {
+            double koefisien = beta.getElement(i, 0);
+            int[] pangkat = termExponents.get(i);
+
+            if (Math.abs(koefisien) < 1e-10) {
+                continue;
+            }
+
+            if (i == 0) {
+                sb.append(String.format(Locale.US, "%.4f", koefisien));
+            } 
+            else {
+                if (koefisien > 0) {
+                    sb.append(" + ");
+                    sb.append(String.format(Locale.US, "%.4f", koefisien));
+                } 
+                else {
+                    sb.append(" - ");
+                    sb.append(String.format(Locale.US, "%.4f", Math.abs(koefisien)));
+                }
+            }
+
+            boolean isIntercept = true;
+            for (int j = 0; j < pangkat.length; j++) {
+                if (pangkat[j] > 0) {
+                    isIntercept = false;
+                    sb.append("x" + (j + 1));
+                    if (pangkat[j] > 1) {
+                        sb.append("^" + pangkat[j]);
+                    }
+                }
+            }
+            sb.append(" ");
+        }
+        return sb.toString();
+    }
+    
+    public static void regresiPolinomialBerganda(Matrix M, int derajat) {
+
+        System.out.println("=====Mencari Regresi Polinomial Berganda=====");
+        System.out.println("Jumlah data: " + M.getBaris());
+        System.out.println("Jumlah variabel independen: " + (M.getKolom() - 1));
+        System.out.println("Derajat polinomial: " + derajat);
+        System.out.println("Membentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
+        System.out.println("Matriks Augmented Data:");
+        System.out.println(Matrix.matrixToString(M));
+        // XT X Res = XT Y
+        System.out.println("Membentuk persamaan matriks XT X Res = XT Y");
+        System.out.println("Y adalah matriks data variable dependen (kolom terakhir matriks augmented data)");
+        System.out.println("X adalah matriks yang berisi semua kombinasi variable independen (selain kolom terakhir) dengan pangkat 0 sampai derajat");
+
+        int nX = M.getBaris();
+        int banyakVariabel = M.getKolom()-1;
+        List<int[]> kombinasi = generateKombinasiExp(banyakVariabel, derajat);
+        int mX = kombinasi.size();
+        
+        Matrix X = new Matrix(nX, mX);
+        Matrix Y = new Matrix(nX, 1);
+
+        // Mengisi mariks Y
+        System.out.println("Matriks Y:");
+        for (int i = 0 ; i < nX ; i++){
+            Y.setElement(i, 0, M.getElement(i, M.getKolom()-1));
+        }
+        System.out.println(Matrix.matrixToString(Y));
+
+        // Mengisi matriks X
+        System.out.println("Matriks X: ");
+        for (int i = 0 ; i < nX ; i++){
+            for(int j = 0 ; j < mX ; j++){
+                int[] pangkat = kombinasi.get(j);
+                double nilaiSuku = 1.0;
+                for(int k = 0 ; k < banyakVariabel ; k++){
+                    double nilaiX = M.getElement(i, k);
+                    nilaiSuku *= Math.pow(nilaiX, pangkat[k]);
+                }
+                X.setElement(i, j, nilaiSuku);
+            }
+        }
+        System.out.println(Matrix.matrixToString(X));
+        // Memberi keterangan kolom dari matriks X
+        System.out.println("=====Daftar Suku Polinomial (Kolom Matriks X)=====");
+        for (int j = 0; j < mX; j++) {
+            int[] pangkat = kombinasi.get(j);
+            StringBuilder suku = new StringBuilder();
+            boolean isIntercept = true;
+
+            for (int k = 0; k < banyakVariabel; k++) {
+                if (pangkat[k] > 0) {
+                    isIntercept = false;
+                    if (suku.length() > 0) {
+                        suku.append("*");
+                    }
+                    suku.append("x").append(k + 1);
+                    if (pangkat[k] > 1) {
+                        suku.append("^").append(pangkat[k]);
+                    }
+                }
+            }
+
+            if (isIntercept) {
+                System.out.println("Kolom " + j + ": 1");
+            } else {
+                System.out.println("Kolom " + j + ": " + suku.toString());
+            }
+        }
+        System.out.println("");
+
+        // Menghitung XT
+        System.out.println("Matriks X Transpose: ");
+        Matrix XT = Matrix.transpose(X);
+        System.out.println(Matrix.matrixToString(XT));
+
+        // Menghitung XT X
+        System.out.println("Perkalian Matriks XT X: ");
+        Matrix XTX = Matrix.kali(XT, X);
+        System.out.println(Matrix.matrixToString(XTX));
+
+
+        // Res = (XT X)^-1 XT Y 
+        System.out.println("Membentuk persamaan Res = (XT X)^-1 (XT Y)");
+        System.out.println("Res adalah matriks yang berisi koefisien dari masing-masing suku polinomial");
+
+        // Menghitung (XT X)^-1
+        System.out.println("Inverse Matriks (XT X): ");
+        Matrix XTXInv = InverseSolver.inverseMetodeAugment(XTX);
+        System.out.println(Matrix.matrixToString(XTXInv));
+
+        // Menghitung (XT Y)
+        System.out.println("Perkalian Matriks XT Y: ");
+        Matrix XTY = Matrix.kali(XT, Y);
+        System.out.println(Matrix.matrixToString(XTY));
+
+        // Menghitung Res
+        System.out.println("Perkalian Matriks (XT X)^-1 (XT Y): ");
+        Matrix Res = Matrix.kali(XTXInv, XTY);
+        System.out.println(Matrix.matrixToString(Res));
+
+        // Menampilkan hasil
+        System.out.println("Persamaan Regresi Linier Berganda: ");
+        String persamaan = buildEquationString(Res, kombinasi);
+        System.out.println(persamaan);
     }
 }
