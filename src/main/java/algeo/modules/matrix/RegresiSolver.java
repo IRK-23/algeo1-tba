@@ -215,12 +215,12 @@ public class RegresiSolver {
             for (int i = 0; i < jumlahVariabel; i++) {
                 while (true) {
                     try {
-                        System.out.print("  Masukkan nilai untuk x" + (i + 1) + ": ");
+                        System.out.print("Masukkan nilai untuk x" + (i + 1) + ": ");
                         String val = sc.nextLine().replace(',', '.');
                         xBaru[i] = Double.parseDouble(val);
                         break;
                     } catch (NumberFormatException e) {
-                        System.out.println("    Error: Input harus berupa angka. Silakan coba lagi.");
+                        System.out.println("Error: Input harus berupa angka. Silakan coba lagi.");
                     }
                 }
             }

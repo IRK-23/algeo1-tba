@@ -328,49 +328,15 @@ public class App {
                     System.out.println("=== Modul Regresi Polinomial Berganda ===");
                     saveData.append("=== Regresi Polinomial Berganda ===\n\n");
                     saveData.append("=== Input ===\n");
-                    Matrix A = Input.inputRegresiPolinomialBerganda(sc, saveData);
-                    if (A == null) {
+                    Input.RegressionInput inputData = Input.inputRegresiPolinomialBerganda(sc, saveData);
+                    if (inputData == null) {
                         System.out.println("Input Matriks gagal. Kembali ke menu utama.");
                         continue;
                     }
 
-                    int derajat = -1;
-                    boolean derajatValid = false;
-                    while (!derajatValid){
-                        System.out.print("\nMasukkan derajat regresi yang diinginkan (integer >= 1): ");
-                        String line = sc.nextLine();
-        
-                        try {
-                            derajat = Integer.parseInt(line.trim());
-
-                            if (derajat < 1) {
-                                System.out.println("Error: Derajat harus bilangan bulat positif.");
-                                continue; // Ulangi loop
-                            }
-
-                            // --- Logika Validasi p <= n ---
-                            int n = A.getBaris(); // Jumlah data
-                            int k = A.getKolom() - 1; // Jumlah variabel independen
-                            
-                            // Hitung jumlah koefisien 'p' yang dibutuhkan
-                            int p = RegresiSolver.generateKombinasiExp(k, derajat).size();
-
-                            if (p > n) {
-                                System.out.println("Error: Derajat regresi terlalu tinggi untuk jumlah data yang ada.");
-                                System.out.println("Dibutuhkan minimal " + p + " baris data, tetapi hanya diberikan " + n + ".");
-                                // Loop akan otomatis berlanjut untuk meminta input lagi
-                            } else {
-                                System.out.println("Derajat regresi valid untuk jumlah data yang ada.");
-                                saveData.append("Derajat Regresi: " + derajat + "\n");
-                                derajatValid = true; // Input valid, keluar dari loop
-                            }
-
-                        } catch (NumberFormatException e) {
-                            System.out.println("Error: Input bukan merupakan bilangan bulat yang valid.");
-                        }
-                        
-                    }
-
+                    Matrix A = inputData.dataMatrix;
+                    int derajat = inputData.derajat;
+                    
                     try {
                         RegresiSolver.RegressionResult hasilRegresi = RegresiSolver.regresiPolinomialBerganda(A, derajat);
                         if (hasilRegresi.equation != null) {
