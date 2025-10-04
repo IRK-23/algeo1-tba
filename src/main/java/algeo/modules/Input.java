@@ -76,6 +76,22 @@ public class Input {
         }
     }
 
+    public static Matrix inputRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        System.out.println("Pilih metode input:");
+        System.out.println("1. Manual");
+        System.out.println("2. File");
+        System.out.print("Masukkan perintah: ");
+        String scanner = sc.nextLine();
+        if (scanner.equalsIgnoreCase("1") || scanner.equalsIgnoreCase("Manual")) {
+            return inputManualRegresiPolinomialBerganda(sc, saveData);
+        } else if (scanner.equalsIgnoreCase("2") || scanner.equalsIgnoreCase("File")) {
+            return inputFileInverseDeterminan(sc, saveData);
+        } else {
+            System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+            return null;
+        }
+    }
+
     public static double[][] inputManualPoints(Scanner sc, StringBuilder saveData) {
         try {
             System.out.print("Masukkan titik (x y) baris demi baris (ketik 'end' untuk selesai):\n");
@@ -521,11 +537,6 @@ public class Input {
                 }
 
                 rows.add(row);
-
-                if (rows.size() >= ekspektasiKolom) {
-                    System.out.println("Input maksimal " + ekspektasiKolom + " baris tercapai.");
-                    break;
-                }
             }
 
             if (rows.isEmpty()) {
@@ -619,6 +630,70 @@ public class Input {
             System.out.println("Error membaca file: " + e.getMessage());
             return null;
         }
+    }
+
+    public static Matrix inputManualRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        System.out.print("Masukkan matriks dengan ukuran kolom maksimum adalah 6 (5 variabel independen + 1 variable dependen)\n");
+        System.out.print("Masukkan elemen matriks baris demi baris (ketik 'end' untuk selesai):\n");
+
+        List<double[]> rows = new ArrayList<>();
+
+        int ekspektasiKolom = -1;
+        int lineNumber = 0;
+
+        try {
+            while (true) {
+                String line = sc.nextLine().trim();
+
+                if (line.equalsIgnoreCase("end")) {
+                    break;
+                }
+
+                if (line.trim().isEmpty()) {
+                    System.out.println("Baris kosong diabaikan.");
+                    continue;
+                }
+                saveData.append(line + "\n");
+                lineNumber++;
+                String[] tokens = line.split("\\s+");
+
+                if (ekspektasiKolom == -1) {
+                    ekspektasiKolom = tokens.length;
+                    if (ekspektasiKolom > 6) {
+                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 6 elemen saja");
+                    }
+                } else if (tokens.length != ekspektasiKolom) {
+                    throw new Exception("Jumlah kolom tidak konsisten pada baris " + lineNumber + ". Diharapkan "
+                            + ekspektasiKolom + " kolom.");
+                }
+
+                double[] row = new double[tokens.length];
+
+                for (int i = 0; i < tokens.length; i++) {
+                    row[i] = parseToken(tokens[i]);
+                }
+
+                rows.add(row);
+            }
+
+            if (rows.isEmpty()) {
+                System.out.println("Tidak ada data yang dimasukkan.");
+                return null;
+            }
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            return null;
+        }
+
+        int nBaris = rows.size();
+
+        int nKolom = rows.get(0).length;
+
+        double[][] matrixData = new double[nBaris][nKolom];
+        for (int i = 0; i < nBaris; i++) {
+            matrixData[i] = rows.get(i);
+        }
+        return new Matrix(matrixData);
     }
 
     public static double parseToken(String token) throws Exception {

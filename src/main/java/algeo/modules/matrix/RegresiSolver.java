@@ -75,17 +75,17 @@ public class RegresiSolver {
         return sb.toString();
     }
     
-    public static void regresiPolinomialBerganda(Matrix M, int derajat) {
+    public static String regresiPolinomialBerganda(Matrix M, int derajat) {
 
-        System.out.println("=====Mencari Regresi Polinomial Berganda=====");
+        System.out.println("\n=====Mencari Regresi Polinomial Berganda=====");
         System.out.println("Jumlah data: " + M.getBaris());
         System.out.println("Jumlah variabel independen: " + (M.getKolom() - 1));
         System.out.println("Derajat polinomial: " + derajat);
-        System.out.println("Membentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
+        System.out.println("\nMembentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
         System.out.println("Matriks Augmented Data:");
         System.out.println(Matrix.matrixToString(M));
         // XT X Res = XT Y
-        System.out.println("Membentuk persamaan matriks XT X Res = XT Y");
+        System.out.println("\nMembentuk persamaan matriks XT X Res = XT Y");
         System.out.println("Y adalah matriks data variable dependen (kolom terakhir matriks augmented data)");
         System.out.println("X adalah matriks yang berisi semua kombinasi variable independen (selain kolom terakhir) dengan pangkat 0 sampai derajat");
 
@@ -98,14 +98,14 @@ public class RegresiSolver {
         Matrix Y = new Matrix(nX, 1);
 
         // Mengisi mariks Y
-        System.out.println("Matriks Y:");
+        System.out.println("\nMatriks Y:");
         for (int i = 0 ; i < nX ; i++){
             Y.setElement(i, 0, M.getElement(i, M.getKolom()-1));
         }
         System.out.println(Matrix.matrixToString(Y));
 
         // Mengisi matriks X
-        System.out.println("Matriks X: ");
+        System.out.println("\nMatriks X: ");
         for (int i = 0 ; i < nX ; i++){
             for(int j = 0 ; j < mX ; j++){
                 int[] pangkat = kombinasi.get(j);
@@ -147,38 +147,40 @@ public class RegresiSolver {
         System.out.println("");
 
         // Menghitung XT
-        System.out.println("Matriks X Transpose: ");
+        System.out.println("\nMatriks X Transpose: ");
         Matrix XT = Matrix.transpose(X);
         System.out.println(Matrix.matrixToString(XT));
 
         // Menghitung XT X
-        System.out.println("Perkalian Matriks XT X: ");
+        System.out.println("\nPerkalian Matriks XT X: ");
         Matrix XTX = Matrix.kali(XT, X);
         System.out.println(Matrix.matrixToString(XTX));
 
 
         // Res = (XT X)^-1 XT Y 
-        System.out.println("Membentuk persamaan Res = (XT X)^-1 (XT Y)");
+        System.out.println("\nMembentuk persamaan Res = (XT X)^-1 (XT Y)");
         System.out.println("Res adalah matriks yang berisi koefisien dari masing-masing suku polinomial");
 
         // Menghitung (XT X)^-1
-        System.out.println("Inverse Matriks (XT X): ");
+        System.out.println("\nInverse Matriks (XT X): ");
         Matrix XTXInv = InverseSolver.inverseMetodeAugment(XTX);
         System.out.println(Matrix.matrixToString(XTXInv));
 
         // Menghitung (XT Y)
-        System.out.println("Perkalian Matriks XT Y: ");
+        System.out.println("\nPerkalian Matriks XT Y: ");
         Matrix XTY = Matrix.kali(XT, Y);
         System.out.println(Matrix.matrixToString(XTY));
 
         // Menghitung Res
-        System.out.println("Perkalian Matriks (XT X)^-1 (XT Y): ");
+        System.out.println("\nPerkalian Matriks (XT X)^-1 (XT Y): ");
         Matrix Res = Matrix.kali(XTXInv, XTY);
         System.out.println(Matrix.matrixToString(Res));
 
         // Menampilkan hasil
-        System.out.println("Persamaan Regresi Linier Berganda: ");
+        System.out.println("\nPersamaan Regresi Polinomial Berganda: ");
         String persamaan = buildEquationString(Res, kombinasi);
         System.out.println(persamaan);
+
+        return persamaan;
     }
 }
