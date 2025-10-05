@@ -109,6 +109,27 @@ public class App {
                     } else if (splType.equals("4")) {
                         saveData.append("=== SPL Metode Matriks Balikan ===\n\n");
                         System.out.println("Metode Matriks Balikan dipilih.");
+      
+                        System.out.println("Pilih metode pencarian invers matriks: ");
+                        System.out.println("1. Metode Augment (Eliminasi Gauss-Jordan)");
+                        System.out.println("2. Metode Adjoin");
+                        System.out.print("Masukkan Tipe Invers: ");
+
+                        String inverseType = sc.nextLine().trim();
+                        if (!inverseType.equals("1") && !inverseType.equals("2")) {
+                            System.out.println("Perintah tidak valid. Kembali ke menu utama.");
+                            continue;
+                        }
+
+                        boolean useAugmentMethod;
+                        if (inverseType.equals("1")) {
+                            System.out.println("Metode Augment dipilih untuk pencarian invers.");
+                            useAugmentMethod = true;
+                        } else {
+                            System.out.println("Metode Adjoin dipilih untuk pencarian invers.");
+                            useAugmentMethod = false;
+                        }
+
                         saveData.append("=== Input ===\n");
                         Matrix augmented = Input.inputSPL(sc, saveData);
                         if (augmented == null) {
@@ -117,7 +138,8 @@ public class App {
                         }
 
                         try {
-                            SPLSolver.metodeMatriksBalikan(augmented, saveData);
+                            // Panggil solver dengan membawa pilihan pengguna
+                            SPLSolver.metodeMatriksBalikan(augmented, useAugmentMethod, saveData);
                             isSave = true;
                         } catch (IllegalArgumentException e) {
                             System.out.println("Error: " + e.getMessage());
@@ -210,6 +232,11 @@ public class App {
                                 saveData.append(Matrix.matrixToString(result));
                                 isSave = true;
                             }
+                            else{
+                                saveData.append("\n=== Matriks Hasil Invers Metode Augment ===\n");
+                                saveData.append("Matriks tidak memiliki invers karena bersifat singular.\n");
+                                isSave = true;
+                            }
                         } catch (Exception e) {
                             System.out.println("Error: " + e.getMessage());
                             saveData.append("\n" + e.getMessage());
@@ -229,6 +256,11 @@ public class App {
                                 System.out.println(Matrix.matrixToString(result));
                                 saveData.append("\n=== Matriks Hasil Invers Metode Adjoin ===\n");
                                 saveData.append(Matrix.matrixToString(result));
+                                isSave = true;
+                            }
+                             else{
+                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoin ===\n");
+                                saveData.append("Matriks tidak memiliki invers karena determinanya 0.\n");
                                 isSave = true;
                             }
                         } catch (Exception e) {

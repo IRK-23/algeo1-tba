@@ -115,7 +115,7 @@ public class SPLSolver {
 
     }
 
-    public static void metodeMatriksBalikan(Matrix M, StringBuilder saveData) {
+    public static void metodeMatriksBalikan(Matrix M, boolean useAugment, StringBuilder saveData) {
         int n = M.getBaris();
         int m = M.getKolom();
         if (m - 1 != n) {
@@ -139,27 +139,41 @@ public class SPLSolver {
                 }
             }
         }
-
-        System.out.println("Mencari nilai Invers dari Matriks A:");
-        Matrix inversA = InverseSolver.inverseMetodeAugment(matrixA);
-        System.out.println("\nHasil Invers Matriks A:");
-        System.out.println(Matrix.matrixToString(inversA));
-
-        System.out.println("Mencari nilai x dengan x = Invers Matriks A * b");
-        Matrix result = new Matrix(n, 1);
-        for (int i = 0; i < n; i++) {
-            double sum = 0;
-            for (int j = 0; j < n; j++) {
-                sum += inversA.getElement(i, j) * matrixb.getElement(j, 0);
-            }
-            result.setElement(i, 0, sum);
+        Matrix inversA;
+        if (useAugment) {
+            System.out.println("\nMencari nilai Invers dari Matriks A dengan Metode Augment:");
+            inversA = InverseSolver.inverseMetodeAugment(matrixA);
+        } else {
+            System.out.println("\nMencari nilai Invers dari Matriks A dengan Metode Adjoin:");
+            inversA = InverseSolver.inverseMetodeAdjoin(matrixA);
         }
-        saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
-        System.out.println("Hasil Metode Matriks Balikan:");
-        for (int i = 0; i < n; i++) {
-            System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
-            saveData.append("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
-            saveData.append("\n");
+
+        // Tambahkan pengecekan null untuk keamanan
+        if (inversA == null) {
+            System.out.print("SPL tidak memiliki solusi yang unik.\n");
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            saveData.append("SPL tidak memiliki solusi yang unik karena matriks bersifat singular dan tidak memiliki invers\n");
+        }
+        else{
+            System.out.println("\nHasil Invers Matriks A:");
+            System.out.println(Matrix.matrixToString(inversA));
+
+            System.out.println("Mencari nilai x dengan x = Invers Matriks A * b");
+            Matrix result = new Matrix(n, 1);
+            for (int i = 0; i < n; i++) {
+                double sum = 0;
+                for (int j = 0; j < n; j++) {
+                    sum += inversA.getElement(i, j) * matrixb.getElement(j, 0);
+                }
+                result.setElement(i, 0, sum);
+            }
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            System.out.println("Hasil Metode Matriks Balikan:");
+            for (int i = 0; i < n; i++) {
+                System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+                saveData.append("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+                saveData.append("\n");
+            }    
         }
     }
 

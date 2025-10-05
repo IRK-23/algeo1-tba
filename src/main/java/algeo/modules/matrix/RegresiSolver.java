@@ -65,7 +65,7 @@ public class RegresiSolver {
             for (int j = 0; j < pangkat.length; j++) {
                 if (pangkat[j] > 0) {
                     isIntercept = false;
-                    sb.append("x" + (j + 1));
+                    sb.append("*x" + (j + 1));
                     if (pangkat[j] > 1) {
                         sb.append("^" + pangkat[j]);
                     }

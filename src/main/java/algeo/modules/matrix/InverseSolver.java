@@ -58,7 +58,8 @@ public class InverseSolver {
                 // Menjadikan elemen pivot = 1
                 double pivot = augmented.getElement(i, i);
                 if (Math.abs(pivot) < 1e-10) {
-                    throw new IllegalArgumentException("Matrix bersifat singular dan tidak memiliki invers.");
+                    System.out.println("Matriks bersifat singular dan tidak memiliki invers.");
+                    return null;
                 }
                 System.out.println(String.format(Locale.US, "\n-> R%d / %.3f", i + 1, pivot));
                 for (int j = i; j < 2 * n; j++) {
@@ -101,7 +102,8 @@ public class InverseSolver {
         double determinan = DeterminanSolver.ekspansiKofaktor(M);
         System.out.println(String.format("\n-> Determinan dari matriks di atas adalah %.3f", determinan));
         if (Math.abs(determinan) < 1e-10) {
-            throw new IllegalArgumentException("Determinannya 0, matriks tidak memiliki inverse.");
+            System.out.println("Determinannya 0, matriks tidak memiliki invers.");
+            return null;
         }
 
         Matrix matriksKofaktor = new Matrix(n, n);

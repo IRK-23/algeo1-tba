@@ -662,7 +662,7 @@ public class Input {
     }
 
     public static Matrix inputManualRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
-        System.out.print("Masukkan matriks dengan ukuran kolom maksimum adalah 6 (5 variabel independen + 1 variable dependen)\n");
+        System.out.print("Masukkan matriks dengan ukuran kolom maksimum adalah 4 (3 variabel independen + 1 variable dependen)\n");
         System.out.print("Masukkan elemen matriks baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> rows = new ArrayList<>();
@@ -689,7 +689,7 @@ public class Input {
                 if (ekspektasiKolom == -1) {
                     ekspektasiKolom = tokens.length;
                     if (ekspektasiKolom > 6) {
-                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 6 elemen saja");
+                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 4 elemen saja");
                     }
                 } else if (tokens.length != ekspektasiKolom) {
                     throw new Exception("Jumlah kolom tidak konsisten pada baris " + lineNumber + ". Diharapkan "
@@ -736,7 +736,7 @@ public class Input {
     }
 
     public static RegressionInput inputFileRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
-        System.out.println("File .txt harus berisi data matriks dengan ukuran kolom maksimum adalah 6 dan diakhiri dengan 1 baris berisi derajat regresi.");
+        System.out.println("File .txt harus berisi data matriks dengan ukuran kolom maksimum adalah 4 dan diakhiri dengan 1 baris berisi derajat regresi.");
         System.out.print("Masukkan path file (misal: test/data.txt): ");
         String filename = sc.nextLine().trim();
         saveData.append("Membaca file: " + filename + "\n");
@@ -772,7 +772,7 @@ public class Input {
                 if (ekspektasiKolom == -1) {
                     ekspektasiKolom = tokens.length;
                     if (ekspektasiKolom > 6) {
-                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 6.");
+                        throw new Exception("Melebihi ukuran kolom maksimum yaitu 4.");
                     }
                 } else if (tokens.length != ekspektasiKolom) {
                     throw new Exception("Jumlah kolom tidak konsisten pada baris " + (i + 1));
