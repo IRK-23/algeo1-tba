@@ -393,10 +393,10 @@ public class App {
                     System.out.println("Perintah tidak valid. Silakan coba lagi.");
                 }
 
-                System.out.println();
-                System.out.println("Apakah anda ingin menyimpan data? [Y / n] : ");
-                String save = sc.nextLine();
                 if (isSave) {
+                    System.out.println();
+                    System.out.println("Apakah anda ingin menyimpan data? [Y / n] : ");
+                    String save = sc.nextLine();
                     if (save.equalsIgnoreCase("Y")) {
                         System.out.println("Masukkan nama file yang akan di simpan : ");
                         String filename = sc.nextLine();

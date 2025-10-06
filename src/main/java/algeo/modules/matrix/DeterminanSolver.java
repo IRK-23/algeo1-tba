@@ -209,9 +209,12 @@ public class DeterminanSolver {
         if (n == 2) {
             double det = matrix.getElement(0, 0) * matrix.getElement(1, 1)
                     - matrix.getElement(0, 1) * matrix.getElement(1, 0);
-            langkah.add(indent + "Matriks 2x2:");
-            langkah.add(indent + Matrix.matrixToString(matrix));
-            langkah.add(indent + "determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
+            langkah.add("Matriks 2x2:");
+            String[] lines = Matrix.matrixToString(matrix).stripTrailing().split("\n");
+            for (String line : lines) {
+                langkah.add(line);
+            }
+            langkah.add("Determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
                     + Matrix.formatAngka(matrix.getElement(1, 1)) + ") - ("
                     + Matrix.formatAngka(matrix.getElement(0, 1)) + ")x(" + Matrix.formatAngka(matrix.getElement(1, 0))
                     + ") = "
@@ -229,8 +232,10 @@ public class DeterminanSolver {
 
                 langkah.add(indent + "Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
                 langkah.add(indent + "Minor M1" + (i + 1) + ":");
-                langkah.add(indent + Matrix.matrixToString(minor));
-
+                String[] lines = Matrix.matrixToString(minor).stripTrailing().split("\n");
+                for (String line : lines) {
+                    langkah.add(indent + line);
+                }
                 double minorDet = langkahRekursifKofaktor(minor, level + 1, langkah);
                 double kofaktor = sign * elmt * minorDet;
 
