@@ -780,7 +780,7 @@ public class Input {
                 
                 double[] row = new double[tokens.length];
                 for (int j = 0; j < tokens.length; j++) {
-                    row[j] = Double.parseDouble(tokens[j].replace(',', '.'));
+                    row[j] = parseToken(tokens[j]);
                 }
                 rows.add(row);
             }
@@ -816,7 +816,7 @@ public class Input {
             System.out.println("Error: File '" + filename + "' tidak ditemukan.");
             return null;
         } catch (NumberFormatException e) {
-            System.out.println("Error: Terdapat data non-numerik atau format derajat salah.");
+            System.out.println("Error: Terdapat data non-numerik atau format data salah (tidak ada derajat regresi atau ada baris yang datanya tidak lengkap).");
             return null;
         } catch (Exception e) {
             System.out.println("Error membaca file: " + e.getMessage());
