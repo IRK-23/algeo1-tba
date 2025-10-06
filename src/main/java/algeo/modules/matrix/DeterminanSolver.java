@@ -96,6 +96,7 @@ public class DeterminanSolver {
 
             if (copy.getElement(pivotRow, i) == 0) {
                 langkah.add("Pivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
+                saveData.append("\n=== HASIL DETERMINAN ===");
                 saveData.append("\nPivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
                 det = 0;
                 return new DeterminantResult(det, langkah);

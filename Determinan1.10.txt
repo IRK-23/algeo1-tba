@@ -1,0 +1,9 @@
+=== Determinan Metode Ekpansi Kofaktor Baris ===
+
+=== Input ===
+1 2 3
+0 0 0
+2 6 -4
+
+=== HASIL DETERMINAN ===
+Determinan = 0

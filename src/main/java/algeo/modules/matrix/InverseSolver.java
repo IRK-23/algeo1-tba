@@ -58,7 +58,7 @@ public class InverseSolver {
                 // Menjadikan elemen pivot = 1
                 double pivot = augmented.getElement(i, i);
                 if (Math.abs(pivot) < 1e-10) {
-                    System.out.println("Matriks bersifat singular dan tidak memiliki invers.");
+                    System.out.println("Matriks tidak memiliki invers (bersifat singular).");
                     return null;
                 }
                 System.out.println(String.format(Locale.US, "\n-> R%d / %.3f", i + 1, pivot));

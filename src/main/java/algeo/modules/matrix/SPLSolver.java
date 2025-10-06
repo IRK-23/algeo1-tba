@@ -72,6 +72,8 @@ public class SPLSolver {
         langkah.append("Determinan matriks A = ").append(Matrix.formatAngka(detA)).append("\n\n");
         if (Math.abs(detA) < 1e-10) {
             langkah.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
+            saveData.append("\n=== Hasil Kaidah Cramer ===\n");
+            saveData.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
             return langkah.toString();
         }
 
@@ -152,7 +154,7 @@ public class SPLSolver {
         if (inversA == null) {
             System.out.print("SPL tidak memiliki solusi yang unik.\n");
             saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
-            saveData.append("SPL tidak memiliki solusi yang unik karena matriks bersifat singular dan tidak memiliki invers\n");
+            saveData.append("SPL tidak memiliki solusi yang unik karena matriks tidak memiliki invers (bersifat singular).\n");
         }
         else{
             System.out.println("\nHasil Invers Matriks A:");

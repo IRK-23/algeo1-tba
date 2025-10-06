@@ -1,0 +1,9 @@
+=== Determinan Metode Reduksi Baris ===
+
+=== Input ===
+1 2 3
+0 0 0
+2 6 -4
+
+=== HASIL DETERMINAN ===
+Pivot pada kolom 3 adalah 0, sehingga determinan = 0

@@ -86,7 +86,7 @@ public class Input {
 
         if (pilihan.equals("1") || pilihan.equalsIgnoreCase("Manual")) {
             
-            Matrix dataMatrix = inputManualRegresiPolinomialBerganda(sc, saveData); // Panggil versi manual
+            Matrix dataMatrix = inputManualRegresiPolinomialBerganda(sc, saveData);
             if (dataMatrix == null) return null;
 
             // Validasi derajat

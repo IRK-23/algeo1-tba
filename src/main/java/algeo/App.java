@@ -18,7 +18,7 @@ public class App {
                 System.out.println("Pilih modul yang ingin digunakan:");
                 System.out.println("1. SPL (Sistem Persamaan Linear)");
                 System.out.println("2. Determinan");
-                System.out.println("3. Inverse Matriks");
+                System.out.println("3. Invers Matriks");
                 System.out.println("4. Interpolasi");
                 System.out.println("5. Regresi Linier Berganda");
                 System.out.println("6. Keluar");
@@ -112,7 +112,7 @@ public class App {
       
                         System.out.println("Pilih metode pencarian invers matriks: ");
                         System.out.println("1. Metode Augment (Eliminasi Gauss-Jordan)");
-                        System.out.println("2. Metode Adjoin");
+                        System.out.println("2. Metode Adjoint");
                         System.out.print("Masukkan Tipe Invers: ");
 
                         String inverseType = sc.nextLine().trim();
@@ -126,7 +126,7 @@ public class App {
                             System.out.println("Metode Augment dipilih untuk pencarian invers.");
                             useAugmentMethod = true;
                         } else {
-                            System.out.println("Metode Adjoin dipilih untuk pencarian invers.");
+                            System.out.println("Metode Adjoint dipilih untuk pencarian invers.");
                             useAugmentMethod = false;
                         }
 
@@ -202,11 +202,11 @@ public class App {
                         System.out.println("Perintah tidak valid. Kembali ke menu utama.");
                         continue;
                     }
-                } else if (command.equals("3") || command.equalsIgnoreCase("Inverse")) {
-                    System.out.println("=== Modul Inverse Matriks ===");
+                } else if (command.equals("3") || command.equalsIgnoreCase("Invers")) {
+                    System.out.println("=== Modul Invers Matriks ===");
                     System.out.println("Pilih metode penyelesaian Invers:");
                     System.out.println("1. Metode Augment");
-                    System.out.println("2. Metode Adjoin");
+                    System.out.println("2. Metode Adjoint");
                     System.out.print("Masukkan Tipe Invers: ");
 
                     if (!sc.hasNextLine()) {
@@ -216,7 +216,7 @@ public class App {
 
                     String detType = sc.nextLine().trim();
                     if (detType.equals("1")) {
-                        saveData.append("=== Inverse Metode Augment ===\n\n");
+                        saveData.append("=== Invers Metode Augment ===\n\n");
                         saveData.append("=== Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
@@ -234,7 +234,7 @@ public class App {
                             }
                             else{
                                 saveData.append("\n=== Matriks Hasil Invers Metode Augment ===\n");
-                                saveData.append("Matriks tidak memiliki invers karena bersifat singular.\n");
+                                saveData.append("Matriks tidak memiliki invers (bersifat singular).\n");
                                 isSave = true;
                             }
                         } catch (Exception e) {
@@ -242,7 +242,7 @@ public class App {
                             saveData.append("\n" + e.getMessage());
                         }
                     } else if (detType.equals("2")) {
-                        saveData.append("=== Inverse Metode Adjoint ===\n\n");
+                        saveData.append("=== Invers Metode Adjoint ===\n\n");
                         saveData.append("=== Input ===\n");
                         Matrix A = Input.inputInverseDeterminan(sc, saveData);
                         if (A == null) {
@@ -254,12 +254,12 @@ public class App {
                             if (result != null) {
                                 System.out.println("\nMatriks Hasil Invers:");
                                 System.out.println(Matrix.matrixToString(result));
-                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoin ===\n");
+                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoint ===\n");
                                 saveData.append(Matrix.matrixToString(result));
                                 isSave = true;
                             }
                              else{
-                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoin ===\n");
+                                saveData.append("\n=== Matriks Hasil Invers Metode Adjoint ===\n");
                                 saveData.append("Matriks tidak memiliki invers karena determinanya 0.\n");
                                 isSave = true;
                             }
