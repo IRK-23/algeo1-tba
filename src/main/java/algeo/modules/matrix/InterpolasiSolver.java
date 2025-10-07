@@ -262,7 +262,7 @@ public class InterpolasiSolver {
     public static Matrix buatMatriksSplina(double[][] points) {
         int n = points.length;
         if (n < 3) {
-            return null; // Minimal 3 titik (D_0, D_1, D_2) untuk SPL 1x1 (D_1)
+            return null;
         }
 
         int size = n - 2;

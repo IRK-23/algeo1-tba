@@ -97,7 +97,6 @@ public class RegresiSolver {
         System.out.println("\nMembentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
         System.out.println("Matriks Augmented Data:");
         System.out.println(Matrix.matrixToString(M));
-        // XT X Res = XT Y
         System.out.println("\nMembentuk persamaan matriks XT X Res = XT Y");
         System.out.println("Y adalah matriks data variable dependen (kolom terakhir matriks augmented data)");
         System.out.println("X adalah matriks yang berisi semua kombinasi variable independen (selain kolom terakhir) dengan pangkat 0 sampai derajat");
@@ -110,14 +109,12 @@ public class RegresiSolver {
         Matrix X = new Matrix(nX, mX);
         Matrix Y = new Matrix(nX, 1);
 
-        // Mengisi mariks Y
         System.out.println("\nMatriks Y:");
         for (int i = 0 ; i < nX ; i++){
             Y.setElement(i, 0, M.getElement(i, M.getKolom()-1));
         }
         System.out.println(Matrix.matrixToString(Y));
 
-        // Mengisi matriks X
         System.out.println("\nMatriks X: ");
         for (int i = 0 ; i < nX ; i++){
             for(int j = 0 ; j < mX ; j++){
@@ -131,7 +128,6 @@ public class RegresiSolver {
             }
         }
         System.out.println(Matrix.matrixToString(X));
-        // Memberi keterangan kolom dari matriks X
         System.out.println("=====Daftar Suku Polinomial (Kolom Matriks X)=====");
         for (int j = 0; j < mX; j++) {
             int[] pangkat = kombinasi.get(j);
@@ -159,37 +155,29 @@ public class RegresiSolver {
         }
         System.out.println("");
 
-        // Menghitung XT
         System.out.println("\nMatriks X Transpose: ");
         Matrix XT = Matrix.transpose(X);
         System.out.println(Matrix.matrixToString(XT));
 
-        // Menghitung XT X
         System.out.println("\nPerkalian Matriks XT X: ");
         Matrix XTX = Matrix.kali(XT, X);
         System.out.println(Matrix.matrixToString(XTX));
 
-
-        // Res = (XT X)^-1 XT Y 
         System.out.println("\nMembentuk persamaan Res = (XT X)^-1 (XT Y)");
         System.out.println("Res adalah matriks yang berisi koefisien dari masing-masing suku polinomial");
 
-        // Menghitung (XT X)^-1
         System.out.println("\nInverse Matriks (XT X): ");
         Matrix XTXInv = InverseSolver.inverseMetodeAugment(XTX);
         System.out.println(Matrix.matrixToString(XTXInv));
 
-        // Menghitung (XT Y)
         System.out.println("\nPerkalian Matriks XT Y: ");
         Matrix XTY = Matrix.kali(XT, Y);
         System.out.println(Matrix.matrixToString(XTY));
 
-        // Menghitung Res
         System.out.println("\nPerkalian Matriks (XT X)^-1 (XT Y): ");
         Matrix Res = Matrix.kali(XTXInv, XTY);
         System.out.println(Matrix.matrixToString(Res));
 
-        // Menampilkan hasil
         System.out.println("\nPersamaan Regresi Polinomial Berganda: ");
         String persamaan = buildEquationString(Res, kombinasi);
         System.out.println(persamaan);
@@ -207,7 +195,6 @@ public class RegresiSolver {
                 break;
             }
 
-            // Meminta Input Variabel Independen (x)
             double[] xBaru = new double[jumlahVariabel];
             System.out.println("Masukkan nilai variabel independen yang baru untuk prediksi nilai variabel dependen");
             System.out.println("Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung galat");
@@ -225,7 +212,6 @@ public class RegresiSolver {
                 }
             }
 
-            // Menghitung Nilai Prediksi
             double yPrediksi = 0;
             for (int i = 0; i < beta.getBaris(); i++) {
                 double koefisien = beta.getElement(i, 0);
@@ -240,7 +226,6 @@ public class RegresiSolver {
 
             System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.4f", yPrediksi));
 
-            // Menghitung Galat/Sisaan
             System.out.print("\nMasukkan nilai y sesuai dengan data untuk menghilangkan data (kosongkan jika tidak ada): ");
             String yAktualStr = sc.nextLine().trim();
             if (!yAktualStr.isEmpty()) {

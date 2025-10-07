@@ -150,7 +150,6 @@ public class SPLSolver {
             inversA = InverseSolver.inverseMetodeAdjoin(matrixA);
         }
 
-        // Tambahkan pengecekan null untuk keamanan
         if (inversA == null) {
             System.out.print("SPL tidak memiliki solusi yang unik.\n");
             saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");

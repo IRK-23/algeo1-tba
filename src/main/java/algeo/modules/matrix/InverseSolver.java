@@ -68,7 +68,6 @@ public class InverseSolver {
                 Matrix.printAugmentedMatrix(augmented);
             }
 
-            // Membuat elemen di kolom pivot selain di baris i menjadi 0
             for (int k = 0; k < n; k++) {
                 if (k != i) {
                     double factor = augmented.getElement(k, i);

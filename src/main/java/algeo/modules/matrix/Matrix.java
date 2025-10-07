@@ -167,7 +167,7 @@ public class Matrix {
     }
 
     public static void printAugmentedMatrix(Matrix augmented) {
-        int n = augmented.getBaris(); // Ukuran matriks asli
+        int n = augmented.getBaris(); 
         String matriksAsString = Matrix.matrixToString(augmented);
         String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + n + "})", "$1  |");
 
