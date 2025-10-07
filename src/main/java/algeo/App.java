@@ -435,6 +435,7 @@ package algeo;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 
@@ -1147,18 +1148,43 @@ public class App extends Application {
 
         btnOk.setOnAction(e -> {
             String fileName = tfFileName.getText().trim();
+            String folderName = "output";
             if (!fileName.isEmpty()) {
                 try {
-                    Files.writeString(Paths.get(fileName + ".txt"), saveData);
-                    stage.close();
+                    // buat folder kalau belum ada
+                    Path folderPath = Paths.get(folderName);
+                    if (!Files.exists(folderPath)) {
+                        Files.createDirectories(folderPath);
+                    }
+
+                    // buat path lengkap untuk file
+                    Path filePath = folderPath.resolve(fileName + ".txt");
+
+                    // tulis saveData ke file
+                    Files.writeString(filePath, saveData);
+
+                    // tampilkan di outputArea
+                    outputArea.appendText("File berhasil disimpan: " + filePath.toString() + "\n");
+
+                    // alert sukses
                     Alert success = new Alert(Alert.AlertType.INFORMATION);
                     success.setTitle("Sukses");
                     success.setHeaderText("File berhasil disimpan!");
+                    success.setContentText("Lokasi: " + filePath.toString());
                     success.showAndWait();
+
+                    stage.close();
                 } catch (IOException ex) {
                     ex.printStackTrace();
+                    outputArea.appendText("Gagal menyimpan file: " + ex.getMessage() + "\n");
+                    Alert error = new Alert(Alert.AlertType.ERROR);
+                    error.setTitle("Error");
+                    error.setHeaderText("Gagal menyimpan file!");
+                    error.setContentText(ex.getMessage());
+                    error.showAndWait();
                 }
             } else {
+                outputArea.appendText("Nama file kosong!\n");
                 Alert error = new Alert(Alert.AlertType.ERROR);
                 error.setTitle("Error");
                 error.setHeaderText("Nama file kosong!");
