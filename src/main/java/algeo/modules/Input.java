@@ -85,9 +85,10 @@ public class Input {
         String pilihan = sc.nextLine();
 
         if (pilihan.equals("1") || pilihan.equalsIgnoreCase("Manual")) {
-            
+
             Matrix dataMatrix = inputManualRegresiPolinomialBerganda(sc, saveData);
-            if (dataMatrix == null) return null;
+            if (dataMatrix == null)
+                return null;
 
             // Validasi derajat
             int derajat = -1;
@@ -102,10 +103,11 @@ public class Input {
                     int p = RegresiSolver.generateKombinasiExp(k, derajat).size();
 
                     if (p > n) {
-                        System.out.println("Error: Derajat terlalu tinggi. Butuh minimal " + p + " data, sementara hanya ada " + n + ".");
+                        System.out.println("Error: Derajat terlalu tinggi. Butuh minimal " + p
+                                + " data, sementara hanya ada " + n + ".");
                     } else {
                         saveData.append("Derajat: " + derajat + "\n");
-                        break; 
+                        break;
                     }
                 } catch (NumberFormatException e) {
                     System.out.println("Error: Input bukan integer.");
@@ -114,7 +116,7 @@ public class Input {
             return new RegressionInput(dataMatrix, derajat);
 
         } else if (pilihan.equals("2") || pilihan.equalsIgnoreCase("File")) {
-            return inputFileRegresiPolinomialBerganda(sc, saveData); 
+            return inputFileRegresiPolinomialBerganda(sc, saveData);
         } else {
             System.out.println("Perintah tidak valid.");
             return null;
@@ -274,8 +276,7 @@ public class Input {
                 String[] tokens = line.split("\\s+");
 
                 if (tokens.length != 2) {
-                    System.out.println("Setiap baris harus berisi tepat 2 nilai (x dan y) pada baris " + lineNumber);
-                    continue;
+                    throw new Exception("Setiap baris harus berisi tepat 2 nilai (x dan y) pada baris\n");
                 }
 
                 double[] point = new double[2];
@@ -662,7 +663,8 @@ public class Input {
     }
 
     public static Matrix inputManualRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
-        System.out.print("Masukkan matriks dengan ukuran kolom maksimum adalah 4 (3 variabel independen + 1 variable dependen)\n");
+        System.out.print(
+                "Masukkan matriks dengan ukuran kolom maksimum adalah 4 (3 variabel independen + 1 variable dependen)\n");
         System.out.print("Masukkan elemen matriks baris demi baris (ketik 'end' untuk selesai):\n");
 
         List<double[]> rows = new ArrayList<>();
@@ -736,7 +738,8 @@ public class Input {
     }
 
     public static RegressionInput inputFileRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
-        System.out.println("File .txt harus berisi data matriks dengan ukuran kolom maksimum adalah 4 dan diakhiri dengan 1 baris berisi derajat regresi.");
+        System.out.println(
+                "File .txt harus berisi data matriks dengan ukuran kolom maksimum adalah 4 dan diakhiri dengan 1 baris berisi derajat regresi.");
         System.out.print("Masukkan path file (misal: test/data.txt): ");
         String filename = sc.nextLine().trim();
         saveData.append("Membaca file: " + filename + "\n");
@@ -759,12 +762,12 @@ public class Input {
             String barisDerajat = lines.remove(lines.size() - 1);
             int derajat = Integer.parseInt(barisDerajat);
             saveData.append("\nDerajat Polinomial dari file: " + derajat + "\n\n");
-            
+
             // Proses sisa matriks sebagai matriks
             List<double[]> rows = new ArrayList<>();
             int ekspektasiKolom = -1;
-            
-            for(int i = 0; i < lines.size(); i++) {
+
+            for (int i = 0; i < lines.size(); i++) {
                 String matrixLine = lines.get(i);
                 saveData.append(matrixLine + "\n");
                 String[] tokens = matrixLine.split("\\s+");
@@ -777,18 +780,18 @@ public class Input {
                 } else if (tokens.length != ekspektasiKolom) {
                     throw new Exception("Jumlah kolom tidak konsisten pada baris " + (i + 1));
                 }
-                
+
                 double[] row = new double[tokens.length];
                 for (int j = 0; j < tokens.length; j++) {
                     row[j] = parseToken(tokens[j]);
                 }
                 rows.add(row);
             }
-            
+
             if (rows.isEmpty()) {
                 throw new Exception("Tidak ada data matriks yang valid di dalam file.");
             }
-            
+
             // Validasi p <= n
             int n = rows.size();
             int k = rows.get(0).length - 1;
@@ -799,7 +802,8 @@ public class Input {
             System.out.println("  Jumlah koefisien yang dibutuhkan (p) = " + p);
 
             if (p > n) {
-                throw new Exception("Derajat (" + derajat + ") terlalu tinggi. Butuh minimal " + p + " data, sementara hanya ada " + n + ".");
+                throw new Exception("Derajat (" + derajat + ") terlalu tinggi. Butuh minimal " + p
+                        + " data, sementara hanya ada " + n + ".");
             }
             System.out.println("Validasi berhasil (n >= p).");
 
@@ -809,23 +813,23 @@ public class Input {
                 matrixData[i] = rows.get(i);
             }
             Matrix dataMatrix = new Matrix(matrixData);
-            
+
             return new RegressionInput(dataMatrix, derajat);
 
         } catch (java.io.FileNotFoundException e) {
             System.out.println("Error: File '" + filename + "' tidak ditemukan.");
             return null;
         } catch (NumberFormatException e) {
-            System.out.println("Error: Terdapat data non-numerik atau format data salah (tidak ada derajat regresi atau ada baris yang datanya tidak lengkap).");
+            System.out.println(
+                    "Error: Terdapat data non-numerik atau format data salah (tidak ada derajat regresi atau ada baris yang datanya tidak lengkap).");
             return null;
         } catch (Exception e) {
             System.out.println("Error membaca file: " + e.getMessage());
             return null;
         }
     }
-    
+
     public static double parseToken(String token) throws Exception {
-        // Normalisasi simbol minus dan koma
         token = token
                 .replace("−", "-") // Unicode minus
                 .replace("–", "-") // en dash

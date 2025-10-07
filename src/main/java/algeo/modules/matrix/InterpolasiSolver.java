@@ -1,5 +1,7 @@
 package algeo.modules.matrix;
 
+import java.util.Locale;
+
 public class InterpolasiSolver {
     private Matrix polinomial;
     private static double[][] lastBezierPoints = null;
@@ -75,7 +77,7 @@ public class InterpolasiSolver {
         sb.append("\nSolusi Turunan D_i (D_0 sampai D_").append(nPoints - 1).append("):\n");
 
         for (int i = 0; i < nPoints; i++) {
-            sb.append("D_").append(i).append(" = ").append(String.format("%.3f", D[i])).append("\n");
+            sb.append("D_").append(i).append(" = ").append(String.format(Locale.US, "%.3f", D[i])).append("\n");
         }
 
         saveData.append("\n=== Hasil Interpolasi Splina Bezier Kubik ===\n");
@@ -103,10 +105,10 @@ public class InterpolasiSolver {
             koefBezier[i][6] = xIPlus1;
             koefBezier[i][7] = yIPlus1;
 
-            String eqResultX = String.format(
+            String eqResultX = String.format(Locale.US,
                     "Bx(t) = (1-t)^3 * %.3f + 3t(1-t)^2 * %.3f + 3t^2(1-t) * %.3f + t^3 * %.3f",
                     xI, xI1, xI2, xIPlus1);
-            String eqResultY = String.format(
+            String eqResultY = String.format(Locale.US,
                     "By(t) = (1-t)^3 * %.3f + 3t(1-t)^2 * %.3f + 3t^2(1-t) * %.3f + t^3 * %.3f",
                     yI, yI1, yI2, yIPlus1);
 
@@ -118,10 +120,10 @@ public class InterpolasiSolver {
             saveData.append("Kurva Y: ").append(eqResultY).append("\n");
             // --- END PENAMBAHAN PERSAMAAN PER SEGMEN ---
 
-            sb.append("Segmen ").append(i).append(": P_i=(").append(String.format("%.3f, %.3f", xI, yI));
-            sb.append("), P_1=(").append(String.format("%.3f, %.3f", xI1, yI1));
-            sb.append("), P_2=(").append(String.format("%.3f, %.3f", xI2, yI2));
-            sb.append("), P_{i+1}=(").append(String.format("%.3f, %.3f", xIPlus1, yIPlus1)).append(")\n");
+            sb.append("Segmen ").append(i).append(": P_i=(").append(String.format(Locale.US, "%.3f, %.3f", xI, yI));
+            sb.append("), P_1=(").append(String.format(Locale.US, "%.3f, %.3f", xI1, yI1));
+            sb.append("), P_2=(").append(String.format(Locale.US, "%.3f, %.3f", xI2, yI2));
+            sb.append("), P_{i+1}=(").append(String.format(Locale.US, "%.3f, %.3f", xIPlus1, yIPlus1)).append(")\n");
         }
 
         lastBezierPoints = koefBezier;
@@ -156,9 +158,9 @@ public class InterpolasiSolver {
 
             if (Math.abs(coef - 1.0) > 1e-10 || i == 0) {
                 if (Math.abs(coef - Math.round(coef)) < 1e-10) {
-                    sb.append(String.format("%.0f", coef));
+                    sb.append(String.format(Locale.US, "%.0f", coef));
                 } else {
-                    sb.append(String.format("%.3f", coef));
+                    sb.append(String.format(Locale.US, "%.3f", coef));
                 }
             }
 
@@ -193,7 +195,8 @@ public class InterpolasiSolver {
         double xMax = points[points.length - 1][0];
 
         if (xEval < xMin - 1e-9 || xEval > xMax + 1e-9) {
-            return String.format("Nilai x=%.3f berada di luar rentang titik data [%.3f, %.3f].\n", xEval, xMin,
+            return String.format(Locale.US, "Nilai x=%.3f berada di luar rentang titik data [%.3f, %.3f].\n", xEval,
+                    xMin,
                     xMax);
         }
 
@@ -234,9 +237,10 @@ public class InterpolasiSolver {
         double resultY = P0y * B0 + P1y * B1 + P2y * B2 + P3y * B3;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Evaluasi pada segmen Bezier S_").append(segmen).append(" (t=").append(String.format("%.3f", t))
+        sb.append("Evaluasi pada segmen Bezier S_").append(segmen).append(" (t=")
+                .append(String.format(Locale.US, "%.3f", t))
                 .append("):\n");
-        sb.append(String.format("S(%.3f) = %.3f\n", xEval, resultY));
+        sb.append(String.format(Locale.US, "S(%.3f) = %.3f\n", xEval, resultY));
         return sb.toString();
     }
 

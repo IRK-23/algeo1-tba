@@ -432,8 +432,13 @@
 // Be sure to uncoment the section below and follow the steps written in README
 package algeo;
 
+import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Locale;
 
+import algeo.modules.Input;
 import algeo.modules.matrix.DeterminanSolver;
 import algeo.modules.matrix.InterpolasiSolver;
 import algeo.modules.matrix.InverseSolver;
@@ -441,17 +446,12 @@ import algeo.modules.matrix.Matrix;
 import algeo.modules.matrix.SPLSolver;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
-import javafx.scene.text.Text;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.beans.value.ChangeListener;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -472,9 +472,13 @@ public class App extends Application {
     @FXML
     private Button btnKeluar;
     @FXML
+    private Button btnEval;
+    @FXML
     private TextField tfRow;
     @FXML
     private TextField tfCol;
+    @FXML
+    private TextField tfEval;
     @FXML
     private ComboBox<String> cbMethod;
     @FXML
@@ -487,6 +491,8 @@ public class App extends Application {
     private Button btnBack;
     @FXML
     private TextArea outputArea;
+    private StringBuilder saveData = new StringBuilder();
+    private double[] lastPolinomialKoef = null;
 
     @Override
     public void start(Stage stage) throws Exception {
@@ -560,6 +566,26 @@ public class App extends Application {
         }
     }
 
+    private void regenerateGridForRegresi() {
+        matrixGrid.getChildren().clear();
+        try {
+            int rows = Integer.parseInt(tfRow.getText());
+            int cols = Integer.parseInt(tfCol.getText());
+
+            if (cols > 4)
+                cols = 4;
+
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    TextField tf = new TextField();
+                    tf.setPrefWidth(50);
+                    matrixGrid.add(tf, j, i);
+                }
+            }
+        } catch (NumberFormatException ignored) {
+        }
+    }
+
     private Scene loadSPLScene(Stage stage, Scene sceneMenu) throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/Spl.fxml"));
         loader.setController(this); // gunakan controller yang sama
@@ -577,14 +603,21 @@ public class App extends Application {
         tfCol.textProperty().addListener(regenerate);
 
         btnBack.setOnAction(e -> stage.setScene(sceneMenu));
-
-        btnStart.setOnAction(e -> jalankanSPL());
+        btnSave.setOnAction(e -> {
+            try {
+                showSavePopup(outputArea, saveData);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        });
+        btnStart.setOnAction(e -> jalankanSPL(saveData));
 
         return new Scene(root, 700, 700);
     }
 
-    private void jalankanSPL() {
+    private void jalankanSPL(StringBuilder saveData) {
         try {
+            saveData.setLength(0);
             int rows = Integer.parseInt(tfRow.getText());
             int cols = Integer.parseInt(tfCol.getText());
 
@@ -595,23 +628,58 @@ public class App extends Application {
                     int row = GridPane.getRowIndex(node) != null ? GridPane.getRowIndex(node) : 0;
                     int col = GridPane.getColumnIndex(node) != null ? GridPane.getColumnIndex(node) : 0;
                     String text = tf.getText().trim();
-                    double value = text.isEmpty() ? 0 : Double.parseDouble(text);
+                    double value = 0;
+                    try {
+                        if (!text.isEmpty()) {
+                            value = Input.parseToken(text);
+                        }
+                    } catch (Exception e) {
+                        outputArea.appendText("Input tidak valid: " + e.getMessage() + "\n");
+                        return; // atau break; sesuai konteks
+                    }
                     m.setElement(row, col, value);
                 }
             }
 
-            StringBuilder savedata = new StringBuilder();
             String result = "=== Jalankan SPL ===\n"
                     + "Metode: " + cbMethod.getValue() + "\n"
                     + "Matrix input:\n"
                     + Matrix.matrixToString(m);
 
             switch (cbMethod.getValue()) {
-                case "Eliminasi Gauss" -> result += "\nHasil:\n" + SPLSolver.eliminasiGauss(m, savedata);
-                case "Eliminasi Gauss-Jordan" -> result += "\nHasil:\n" + SPLSolver.eliminasiGaussJordan(m, savedata);
+                case "Eliminasi Gauss" -> {
+                    saveData.append("=== SPL Metode Eliminasi Gauss ===\n\n");
+                    saveData.append("=== Input ===\n");
+                    for (int i = 0; i < m.getBaris(); i++) {
+                        for (int j = 0; j < m.getKolom(); j++) {
+                            saveData.append(Matrix.formatAngka(m.getElement(i, j)) + " ");
+                        }
+                        saveData.append("\n");
+                    }
+                    result += "\nHasil:\n" + SPLSolver.eliminasiGauss(m, saveData);
+                }
+                case "Eliminasi Gauss-Jordan" -> {
+                    saveData.append("=== SPL Metode Eliminasi Gauss-Jordan ===\n\n");
+                    saveData.append("=== Input ===\n");
+                    for (int i = 0; i < m.getBaris(); i++) {
+                        for (int j = 0; j < m.getKolom(); j++) {
+                            saveData.append(Matrix.formatAngka(m.getElement(i, j)) + " ");
+                        }
+                        saveData.append("\n");
+                    }
+                    result += "\nHasil:\n" + SPLSolver.eliminasiGaussJordan(m, saveData);
+                }
                 case "Cramer" -> {
                     try {
-                        result += "\nHasil:\n" + SPLSolver.kaidahCramer(m, true, savedata);
+                        saveData.append("=== SPL Metode Cramer ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
+                        result += "\nHasil:\n" + SPLSolver.kaidahCramer(m, true, saveData);
                     } catch (Exception ex) {
                         result += "\nError: " + ex.getMessage();
                     }
@@ -622,7 +690,15 @@ public class App extends Application {
                                 true));
                         System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea),
                                 true));
-                        SPLSolver.metodeMatriksBalikan(m, true, savedata);
+                        saveData.append("=== SPL Metode Matriks Balikan ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
+                        SPLSolver.metodeMatriksBalikan(m, true, saveData);
                         result += "\nHasil metode matriks balikan ditampilkan di output.";
                     } catch (IllegalArgumentException ex) {
                         result += "\nError: " + ex.getMessage();
@@ -654,14 +730,21 @@ public class App extends Application {
         tfCol.textProperty().addListener(regenerate);
 
         btnBack.setOnAction(e -> stage.setScene(sceneMenu));
-
-        btnStart.setOnAction(e -> jalankanDet());
+        btnSave.setOnAction(e -> {
+            try {
+                showSavePopup(outputArea, saveData);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        });
+        btnStart.setOnAction(e -> jalankanDet(saveData));
 
         return new Scene(root, 700, 700);
     }
 
-    private void jalankanDet() {
+    private void jalankanDet(StringBuilder saveData) {
         try {
+            saveData.setLength(0);
             System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea),
                     true));
             System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea),
@@ -679,11 +762,18 @@ public class App extends Application {
                     int row = (rowIndex == null) ? 0 : rowIndex;
 
                     String text = ((TextField) node).getText().trim();
-                    double value = text.isEmpty() ? 0 : Double.parseDouble(text);
+                    double value = 0;
+                    try {
+                        if (!text.isEmpty()) {
+                            value = Input.parseToken(text);
+                        }
+                    } catch (Exception e) {
+                        outputArea.appendText("Input tidak valid: " + e.getMessage() + "\n");
+                        return; // atau break; sesuai konteks
+                    }
                     m.setElement(row, col, value);
                 }
             }
-            StringBuilder savedata = new StringBuilder();
             String result = "=== Jalankan Determinan ===\n"
                     + "Metode: " + cbMethod.getValue() + "\n"
                     + "Matrix input:\n"
@@ -699,7 +789,15 @@ public class App extends Application {
             switch (cbMethod.getValue()) {
                 case "Reduksi Baris":
                     try {
-                        DeterminanSolver.DeterminantResult r1 = DeterminanSolver.langkahReduksiBaris(m, savedata);
+                        saveData.append("=== Determinan Metode Reduksi Baris ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
+                        DeterminanSolver.DeterminantResult r1 = DeterminanSolver.langkahReduksiBaris(m, saveData);
                         r1.displayLangkah();
                     } catch (Exception ex) {
                         result += "\nError: " + ex.getMessage();
@@ -708,8 +806,16 @@ public class App extends Application {
 
                 case "Ekspansi Kofaktor":
                     try {
+                        saveData.append("=== Determinan Metode Ekspansi Kofaktor ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
                         DeterminanSolver.DeterminantResult r2 = DeterminanSolver.langkahEkspansiKofaktor(m,
-                                savedata);
+                                saveData);
                         r2.displayLangkah();
                     } catch (Exception ex) {
                         result += "\nError: " + ex.getMessage();
@@ -742,16 +848,22 @@ public class App extends Application {
         ChangeListener<String> regenerate = (obs, oldVal, newVal) -> regenerateGrid();
         tfRow.textProperty().addListener(regenerate);
         tfCol.textProperty().addListener(regenerate);
-
         btnBack.setOnAction(e -> stage.setScene(sceneMenu));
-
-        btnStart.setOnAction(e -> jalankanInverse());
+        btnSave.setOnAction(e -> {
+            try {
+                showSavePopup(outputArea, saveData);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        });
+        btnStart.setOnAction(e -> jalankanInverse(saveData));
 
         return new Scene(root, 700, 700);
     }
 
-    private void jalankanInverse() {
+    private void jalankanInverse(StringBuilder saveData) {
         try {
+            saveData.setLength(0);
             System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea),
                     true));
             System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea),
@@ -769,11 +881,18 @@ public class App extends Application {
                     int row = (rowIndex == null) ? 0 : rowIndex;
 
                     String text = ((TextField) node).getText().trim();
-                    double value = text.isEmpty() ? 0 : Double.parseDouble(text);
+                    double value = 0;
+                    try {
+                        if (!text.isEmpty()) {
+                            value = Input.parseToken(text);
+                        }
+                    } catch (Exception e) {
+                        outputArea.appendText("Input tidak valid: " + e.getMessage() + "\n");
+                        return; // atau break; sesuai konteks
+                    }
                     m.setElement(row, col, value);
                 }
             }
-            StringBuilder savedata = new StringBuilder();
             String result = "=== Jalankan Determinan ===\n"
                     + "Metode: " + cbMethod.getValue() + "\n"
                     + "Matrix input:\n"
@@ -789,10 +908,21 @@ public class App extends Application {
             switch (cbMethod.getValue()) {
                 case "Metode Augmented":
                     try {
+                        saveData.append("=== Inverse Metode Polinom ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
                         Matrix inv1 = InverseSolver.inverseMetodeAugment(m);
                         System.out
                                 .println("=== Hasil Inverse Metode Augmented ===\n" +
                                         Matrix.matrixToString(inv1));
+
+                        saveData.append("\n=== Hasil Inverse Metode Augmented ===\n");
+                        saveData.append(Matrix.matrixToString(inv1));
                     } catch (Exception ex) {
                         result += "\nError: " + ex.getMessage();
                     }
@@ -800,10 +930,21 @@ public class App extends Application {
 
                 case "Metode Adjoin":
                     try {
+                        saveData.append("=== Inverse Metode Adjoin ===\n\n");
+                        saveData.append("=== Input ===\n");
+                        for (int i = 0; i < m.getBaris(); i++) {
+                            for (int j = 0; j < m.getKolom(); j++) {
+                                saveData.append(m.getElement(i, j) + " ");
+                            }
+                            saveData.append("\n");
+                        }
+
                         Matrix inv2 = InverseSolver.inverseMetodeAdjoin(m);
                         System.out
                                 .println("=== Hasil Inverse Metode Adjoin ===\n" +
                                         Matrix.matrixToString(inv2));
+                        saveData.append("\n=== Hasil Inverse Metode Augmented ===\n");
+                        saveData.append(Matrix.matrixToString(inv2));
                     } catch (Exception ex) {
                         result += "\nError: " + ex.getMessage();
                     }
@@ -827,14 +968,12 @@ public class App extends Application {
         loader.setController(this);
         VBox root = loader.load();
 
-        // Setup default
         cbMethod.getItems().addAll("Interpolasi Polinom", "Interpolasi Bezier Kubik");
         cbMethod.setValue("Interpolasi Polinom");
 
         System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea), true));
         System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea), true));
 
-        // Listener auto-generate field titik
         tfRow.textProperty().addListener((obs, oldVal, newVal) -> {
             matrixGrid.getChildren().clear();
             try {
@@ -855,200 +994,126 @@ public class App extends Application {
                 // ignore
             }
         });
-
-        btnStart.setOnAction(e -> jalankanInterpolasi());
-
+        btnStart.setOnAction(e -> jalankanInterpolasi(saveData));
+        btnSave.setOnAction(e -> {
+            try {
+                showSavePopup(outputArea, saveData);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
+        });
         btnBack.setOnAction(e -> stage.setScene(sceneMenu));
 
         return new Scene(root, 600, 550);
     }
 
-    private void jalankanInterpolasi() {
+    private void jalankanInterpolasi(StringBuilder saveData) {
         outputArea.clear();
         try {
-            System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea),
-                    true));
-            System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea),
-                    true));
+            saveData.setLength(0);
             int n = Integer.parseInt(tfRow.getText());
             if (n <= 0) {
                 outputArea.setText("Jumlah titik harus lebih dari 0!");
                 return;
             }
 
+            // Ambil data titik dari grid
+            double range[] = new double[2];
             double[] x = new double[n];
             double[] y = new double[n];
             for (int i = 0; i < n; i++) {
                 TextField xField = (TextField) getNodeFromGridPane(matrixGrid, 0, i + 1);
                 TextField yField = (TextField) getNodeFromGridPane(matrixGrid, 1, i + 1);
-                x[i] = Double.parseDouble(xField.getText());
-                y[i] = Double.parseDouble(yField.getText());
+                x[i] = Input.parseToken(xField.getText());
+                y[i] = Input.parseToken(yField.getText());
             }
 
-            StringBuilder saveData = new StringBuilder();
             String method = cbMethod.getValue();
 
             switch (method) {
                 case "Interpolasi Polinom":
+                    saveData.append("=== Interpolasi Metode Polinom ===\n\n");
+                    saveData.append("=== Input ===\n");
                     Matrix polinom = new Matrix(n, n + 1);
                     for (int i = 0; i < n; i++) {
                         for (int j = 0; j < n; j++)
                             polinom.setElement(i, j, Math.pow(x[i], j));
                         polinom.setElement(i, n, y[i]);
+                        if (i == 0) {
+                            range[0] = x[i];
+                            range[1] = x[i];
+                        } else {
+                            if (range[0] > x[i]) {
+                                range[0] = x[i];
+                            }
+                            if (range[1] < x[i]) {
+                                range[1] = x[i];
+                            }
+                        }
+                        saveData.append(String.format(Locale.US, "%.3f %.3f\n", x[i], y[i]));
                     }
                     InterpolasiSolver solver1 = new InterpolasiSolver(polinom);
-                    solver1.interpolasiPolinom(saveData);
+                    lastPolinomialKoef = solver1.interpolasiPolinom(saveData); // simpan koefisien
                     break;
 
                 case "Interpolasi Bezier Kubik":
+                    saveData.append("=== Interpolasi Bezier Kubik ===\n\n");
+                    saveData.append("=== Input ===\n");
                     double[][] points = new double[n][2];
                     for (int i = 0; i < n; i++) {
                         points[i][0] = x[i];
                         points[i][1] = y[i];
+                        saveData.append(String.format(Locale.US, "%.3f %.3f\n", x[i], y[i]));
                     }
                     InterpolasiSolver solver2 = new InterpolasiSolver(null);
                     solver2.interpolasiSplinaBezierKubik(points, saveData);
+                    lastPolinomialKoef = null;
                     break;
 
                 default:
                     saveData.append("Metode belum dipilih!");
             }
 
-            outputArea.setText("");
+            outputArea.setText(saveData.toString());
 
-        } catch (Exception ex) {
+            btnEval.setOnAction(ev -> {
+                try {
+                    double xEval = Double.parseDouble(tfEval.getText());
+                    String result;
+                    switch (method) {
+                        case "Interpolasi Polinom":
+                            if (xEval >= range[0] && xEval <= range[1]) {
+                                if (lastPolinomialKoef == null)
+                                    result = "ERROR: Polinom belum dihitung.\n";
+                                else
+                                    result = InterpolasiSolver.evaluasiPolinom(lastPolinomialKoef, xEval);
+                                break;
+                            } else {
+                                result = String.format(Locale.US, "Nilai X diluar range [%.3f, %.3f]", range[0],
+                                        range[1]);
+                            }
+
+                        case "Interpolasi Bezier Kubik":
+                            result = InterpolasiSolver.evaluasiSplinaBezier(xEval);
+                            break;
+
+                        default:
+                            result = "ERROR: Metode interpolasi belum dipilih!\n";
+                    }
+                    outputArea.appendText(result);
+                } catch (NumberFormatException ex) {
+                    outputArea.appendText("ERROR: Masukkan nilai x yang valid.\n");
+                }
+            });
+
+        } catch (
+
+        Exception ex) {
             outputArea.setText("Terjadi kesalahan: " + ex.getMessage());
             ex.printStackTrace();
         }
     }
 
-    private Scene createInterpolasiScene(Stage stage, Scene sceneMenu) {
-        VBox layout = new VBox(10);
-        layout.setPadding(new Insets(20));
-
-        Label titleLabel = new Label("Interpolasi");
-        titleLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-
-        Label methodLabel = new Label("Pilih metode interpolasi:");
-        ComboBox<String> methodBox = new ComboBox<>();
-        methodBox.getItems().addAll("Interpolasi Polinom", "Interpolasi Bezier Kubik");
-        methodBox.setValue("Interpolasi Polinom");
-
-        Label nLabel = new Label("Masukkan jumlah titik (n):");
-        TextField nField = new TextField();
-        nField.setPromptText("contoh: 4");
-
-        GridPane pointsGrid = new GridPane();
-        pointsGrid.setHgap(5);
-        pointsGrid.setVgap(5);
-        pointsGrid.setPadding(new Insets(10, 0, 10, 0));
-
-        TextArea outputArea = new TextArea();
-        outputArea.setEditable(false);
-        outputArea.setPrefHeight(250);
-
-        Button startButton = new Button("Start");
-        Button backButton = new Button("Back");
-        HBox buttonBox = new HBox(10, startButton, backButton);
-
-        layout.getChildren().addAll(
-                titleLabel, methodLabel, methodBox,
-                nLabel, nField, pointsGrid,
-                buttonBox, outputArea);
-
-        System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea),
-                true));
-        System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea),
-                true));
-        // === Listener auto-generate field titik ===
-        nField.textProperty().addListener((obs, oldVal, newVal) -> {
-            pointsGrid.getChildren().clear();
-            try {
-                int n = Integer.parseInt(newVal);
-                if (n <= 0)
-                    return;
-
-                pointsGrid.add(new Label("x"), 0, 0);
-                pointsGrid.add(new Label("y"), 1, 0);
-
-                for (int i = 0; i < n; i++) {
-                    TextField xField = new TextField();
-                    TextField yField = new TextField();
-                    pointsGrid.add(xField, 0, i + 1);
-                    pointsGrid.add(yField, 1, i + 1);
-                }
-            } catch (NumberFormatException e) {
-                // abaikan input invalid
-            }
-        });
-
-        // === Tombol START ===
-        startButton.setOnAction(e -> {
-            outputArea.clear();
-            try {
-                int n = Integer.parseInt(nField.getText());
-                if (n <= 0) {
-                    outputArea.setText("Jumlah titik harus lebih dari 0!");
-                    return;
-                }
-
-                double[] x = new double[n];
-                double[] y = new double[n];
-                for (int i = 0; i < n; i++) {
-                    TextField xField = (TextField) getNodeFromGridPane(pointsGrid, 0, i + 1);
-                    TextField yField = (TextField) getNodeFromGridPane(pointsGrid, 1, i + 1);
-                    x[i] = Double.parseDouble(xField.getText());
-                    y[i] = Double.parseDouble(yField.getText());
-                }
-
-                StringBuilder saveData = new StringBuilder();
-                String method = methodBox.getValue();
-
-                // === Switch case kayak di CLI ===
-                switch (method) {
-                    case "Interpolasi Polinom":
-                        Matrix polinom = new Matrix(n, n + 1);
-                        for (int i = 0; i < n; i++) {
-                            for (int j = 0; j < n; j++) {
-                                polinom.setElement(i, j, Math.pow(x[i], j));
-                            }
-                            polinom.setElement(i, n, y[i]);
-                        }
-
-                        InterpolasiSolver solver1 = new InterpolasiSolver(polinom);
-                        solver1.interpolasiPolinom(saveData);
-                        break;
-
-                    case "Interpolasi Bezier Kubik":
-                        // Gunakan implementasi Bezier kamu yang sudah ada
-                        double[][] points = new double[n][2];
-                        for (int i = 0; i < n; i++) {
-                            points[i][0] = x[i];
-                            points[i][1] = y[i];
-                        }
-                        InterpolasiSolver solver2 = new InterpolasiSolver(null);
-                        solver2.interpolasiSplinaBezierKubik(points, saveData);
-                        System.out.println(solver2);
-                        break;
-
-                    default:
-                        saveData.append("Metode belum dipilih!");
-                }
-
-                outputArea.setText(saveData.toString());
-
-            } catch (Exception ex) {
-                outputArea.setText("Terjadi kesalahan: " + ex.getMessage());
-                ex.printStackTrace();
-            }
-        });
-
-        backButton.setOnAction(e -> stage.setScene(sceneMenu));
-
-        return new Scene(layout, 600, 550);
-    }
-
-    // Helper ambil node dari GridPane
     private Node getNodeFromGridPane(GridPane grid, int col, int row) {
         for (Node node : grid.getChildren()) {
             if (GridPane.getColumnIndex(node) == col && GridPane.getRowIndex(node) == row) {
@@ -1056,6 +1121,54 @@ public class App extends Application {
             }
         }
         return null;
+    }
+
+    private void showSavePopup(TextArea outputArea, StringBuilder saveData) throws IOException {
+        if (outputArea.getText().isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("TextArea kosong!");
+            alert.setContentText("Tidak ada data untuk disimpan.");
+            alert.showAndWait();
+            return;
+        }
+
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/SaveForm.fxml"));
+        VBox root = loader.load();
+
+        TextField tfFileName = (TextField) root.lookup("#tfFileName");
+        Button btnOk = (Button) root.lookup("#btnOk");
+        Button btnCancel = (Button) root.lookup("#btnCancel");
+
+        Stage stage = new Stage();
+        stage.setTitle("Simpan File");
+        stage.setScene(new Scene(root));
+        stage.initModality(Modality.APPLICATION_MODAL);
+
+        btnOk.setOnAction(e -> {
+            String fileName = tfFileName.getText().trim();
+            if (!fileName.isEmpty()) {
+                try {
+                    Files.writeString(Paths.get(fileName + ".txt"), saveData);
+                    stage.close();
+                    Alert success = new Alert(Alert.AlertType.INFORMATION);
+                    success.setTitle("Sukses");
+                    success.setHeaderText("File berhasil disimpan!");
+                    success.showAndWait();
+                } catch (IOException ex) {
+                    ex.printStackTrace();
+                }
+            } else {
+                Alert error = new Alert(Alert.AlertType.ERROR);
+                error.setTitle("Error");
+                error.setHeaderText("Nama file kosong!");
+                error.showAndWait();
+            }
+        });
+
+        btnCancel.setOnAction(e -> stage.close());
+
+        stage.showAndWait();
     }
 
     public static void main(String[] args) {

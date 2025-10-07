@@ -45,6 +45,8 @@ public class SPLSolver {
         int m = augmented.getBaris();
         int n = augmented.getKolom() - 1;
         if (m != n) {
+            saveData.append("\n=== Hasil Kaidah Cramer ===\n");
+            saveData.append("Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
             throw new IllegalArgumentException(
                     "Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
         }
@@ -121,6 +123,8 @@ public class SPLSolver {
         int n = M.getBaris();
         int m = M.getKolom();
         if (m - 1 != n) {
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            saveData.append("Matrix harus berukuran (N x N+1).");
             throw new IllegalArgumentException("Matrix harus berukuran (N x N+1).");
         }
 
@@ -153,9 +157,9 @@ public class SPLSolver {
         if (inversA == null) {
             System.out.print("SPL tidak memiliki solusi yang unik.\n");
             saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
-            saveData.append("SPL tidak memiliki solusi yang unik karena matriks tidak memiliki invers (bersifat singular).\n");
-        }
-        else{
+            saveData.append(
+                    "SPL tidak memiliki solusi yang unik karena matriks tidak memiliki invers (bersifat singular).\n");
+        } else {
             System.out.println("\nHasil Invers Matriks A:");
             System.out.println(Matrix.matrixToString(inversA));
 
@@ -174,7 +178,7 @@ public class SPLSolver {
                 System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
                 saveData.append("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
                 saveData.append("\n");
-            }    
+            }
         }
     }
 
