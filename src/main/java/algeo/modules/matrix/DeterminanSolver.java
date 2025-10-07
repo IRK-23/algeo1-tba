@@ -223,23 +223,23 @@ public class DeterminanSolver {
         }
 
         double det = 0;
-        langkah.add(indent + "Ekspansi sepanjang baris 1:");
+        langkah.add("Ekspansi sepanjang baris 1:");
         for (int i = 0; i < n; i++) {
             double elmt = matrix.getElement(0, i);
             if (elmt != 0) {
                 Matrix minor = getMinor(matrix, 0, i);
                 int sign = (i % 2 == 0) ? 1 : -1;
 
-                langkah.add(indent + "Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
-                langkah.add(indent + "Minor M1" + (i + 1) + ":");
+                langkah.add("Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
+                langkah.add("Minor M1" + (i + 1) + ":");
                 String[] lines = Matrix.matrixToString(minor).stripTrailing().split("\n");
                 for (String line : lines) {
-                    langkah.add(indent + line);
+                    langkah.add(line);
                 }
                 double minorDet = langkahRekursifKofaktor(minor, level + 1, langkah);
                 double kofaktor = sign * elmt * minorDet;
 
-                langkah.add(indent + "Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
+                langkah.add("Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
                         + " x " + Matrix.formatAngka(minorDet) + " = " + Matrix.formatAngka(kofaktor));
                 det += kofaktor;
             }
