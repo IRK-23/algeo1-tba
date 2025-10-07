@@ -113,7 +113,6 @@ public class DeterminanSolver {
             double pivot = copy.getElement(i, i);
             det *= pivot;
             langkah.add("Pivot pada posisi [" + (i + 1) + "," + (i + 1) + "] = " + Matrix.formatAngka(pivot));
-            langkah.add("Determinan sementara = " + Matrix.formatAngka(det));
             langkah.add("");
 
             boolean hasElimination = false;
