@@ -55,14 +55,14 @@ public class RegresiSolver {
             }
 
             if (i == 0) {
-                sb.append(String.format(Locale.US, "%.4f", koefisien));
+                sb.append(String.format(Locale.US, "%.3f", koefisien));
             } else {
                 if (koefisien > 0) {
                     sb.append(" + ");
-                    sb.append(String.format(Locale.US, "%.4f", koefisien));
+                    sb.append(String.format(Locale.US, "%.3f", koefisien));
                 } else {
                     sb.append(" - ");
-                    sb.append(String.format(Locale.US, "%.4f", Math.abs(koefisien)));
+                    sb.append(String.format(Locale.US, "%.3f", Math.abs(koefisien)));
                 }
             }
 
@@ -232,7 +232,7 @@ public class RegresiSolver {
                 yPrediksi += koefisien * nilaiSuku;
             }
 
-            System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.4f", yPrediksi));
+            System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.3f", yPrediksi));
 
             System.out.print("\\n" + //
                     "Masukkan nilai y sesuai dengan data yang dimiliki (kosongkan jika tidak ada):");
@@ -241,8 +241,8 @@ public class RegresiSolver {
                 try {
                     double yAktual = Double.parseDouble(yAktualStr.replace(',', '.'));
                     double galat = yAktual - yPrediksi;
-                    System.out.println(String.format(Locale.US, "Nilai y aktual: %.4f", yAktual));
-                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.4f",
+                    System.out.println(String.format(Locale.US, "Nilai y aktual: %.3f", yAktual));
+                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.3f",
                             Math.abs(galat)));
                 } catch (NumberFormatException e) {
                     System.out.println("Input y aktual tidak valid, perhitungan galat dilewati.");
@@ -268,15 +268,15 @@ public class RegresiSolver {
             predictedY += termValue * beta.getElement(i, 0);
         }
 
-        sb.append(String.format("Nilai hasil prediksi f(x) = %.4f\n", predictedY));
+        sb.append(String.format("Nilai hasil prediksi f(x) = %.3f\n", predictedY));
 
         // Jika user memasukkan nilai Y sebenarnya
         if (yInput != null && !yInput.trim().isEmpty()) {
             try {
                 double actualY = Double.parseDouble(yInput.trim());
                 double galat = Math.abs(actualY - predictedY);
-                sb.append(String.format("Nilai sebenarnya Y = %.4f\n", actualY));
-                sb.append(String.format("Galat absolut = %.4f\n", galat));
+                sb.append(String.format("Nilai sebenarnya Y = %.3f\n", actualY));
+                sb.append(String.format("Galat absolut = %.3f\n", galat));
             } catch (NumberFormatException e) {
                 sb.append("⚠️ Input Y tidak valid, galat tidak dapat dihitung.\n");
             }
