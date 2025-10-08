@@ -1278,15 +1278,26 @@ public class App extends Application {
                     if (text.isEmpty())
                         continue;
 
+                    saveData.append(text).append(" ");
                     double value = Input.parseToken(text);
                     dataMatrix.setElement(row, col, value);
+                    if (colIndex + 1 == m) {
+                        saveData.append("\n");
+                    }
                 }
             }
 
             int derajat = 1;
+
             try {
                 derajat = Integer.parseInt(tfDeg.getText().trim());
+                saveData.append("Derajat : ").append(derajat).append("\n");
             } catch (Exception ignored) {
+            }
+
+            if (derajat > 3) {
+                System.out.println("Derajat terbatas <= 3\n");
+                return;
             }
 
             Input.RegressionInput inputData = new Input.RegressionInput(dataMatrix, derajat);
