@@ -1,0 +1,9 @@
+=== Determinan Metode Reduksi Baris ===
+
+=== Input ===
+1 3/2 -1/2
+0 1 1/2
+0 0 1
+
+=== HASIL DETERMINAN ===
+Determinan = perkalian elemen diagonal utama = 1

@@ -1,0 +1,9 @@
+=== Invers Metode Adjoint ===
+
+=== Input ===
+1 6 4
+2 4 -1
+-1 2 5
+
+=== Matriks Hasil Invers Metode Adjoint ===
+Matriks tidak memiliki invers karena determinanya 0.

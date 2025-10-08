@@ -1,0 +1,9 @@
+=== SPL Metode Eliminasi Gauss ===
+
+=== Input ===
+1 2 1 1
+2 2 0 2
+3 4 1 2
+
+=== Hasil Eliminasi Gauss ===
+Solusi Tidak Ada

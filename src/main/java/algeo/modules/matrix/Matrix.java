@@ -1,7 +1,9 @@
 package algeo.modules.matrix;
 
+import java.util.Locale;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 
 public class Matrix {
     // Attribute
@@ -110,6 +112,7 @@ public class Matrix {
             if (i < baris - 1)
                 sb.append("\n");
         }
+        sb.append("\n");
         return sb.toString();
     }
 
@@ -117,12 +120,56 @@ public class Matrix {
         if (Math.abs(angka) < 1e-10)
             angka = 0;
 
+        Locale locale = Locale.US;
+
         if (angka % 1 == 0) {
-            return String.format("%.0f", angka);
+            return String.format(locale, "%.0f", angka);
         } else {
-            DecimalFormat df = new DecimalFormat("#.###");
+            DecimalFormatSymbols symbols = new DecimalFormatSymbols(locale);
+            DecimalFormat df = new DecimalFormat("#.###", symbols);
             df.setRoundingMode(RoundingMode.HALF_UP);
             return df.format(angka);
         }
+    }
+
+    public static Matrix transpose(Matrix M) {
+        int n = M.getBaris();
+        int m = M.getKolom();
+        Matrix transposed = new Matrix(m, n);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                transposed.setElement(j, i, M.getElement(i, j));
+            }
+        }
+        return transposed;
+    }
+
+    public static Matrix kali(Matrix A, Matrix B) {
+        if (A.getKolom() != B.getBaris()) {
+            throw new IllegalArgumentException("Jumlah kolom matriks A harus sama dengan jumlah baris matriks B.");
+        } else {
+            int n = A.getBaris();
+            int m = B.getKolom();
+            int p = A.getKolom();
+            Matrix C = new Matrix(n, m);
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < m; j++) {
+                    double sum = 0.0;
+                    for (int k = 0; k < p; k++) {
+                        sum += A.getElement(i, k) * B.getElement(k, j);
+                    }
+                    C.setElement(i, j, sum);
+                }
+            }
+            return C;
+        }
+    }
+
+    public static void printAugmentedMatrix(Matrix augmented) {
+        int n = augmented.getBaris();
+        String matriksAsString = Matrix.matrixToString(augmented);
+        String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + n + "})", "$1  |");
+
+        System.out.println(formatted);
     }
 }

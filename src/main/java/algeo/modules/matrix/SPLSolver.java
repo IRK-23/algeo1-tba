@@ -1,31 +1,29 @@
 package algeo.modules.matrix;
 
+import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 
 public class SPLSolver {
-    private Matrix augmented;
 
-    public SPLSolver(Matrix augmented) {
-        this.augmented = augmented;
-    }
-
-    public String eliminasiGauss() {
+    public static String eliminasiGauss(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
-        sb.append("===Eliminasi Gauss===\n");
+        sb.append("=== Eliminasi Gauss ===\n");
 
         Matrix mat = augmented.copy();
 
         // Proses Eliminasi
         int barisTerpakai = eliminasiMaju(mat, sb);
-        sb.append("\n===Hasil Eliminasi Gauss===\n");
+        sb.append("\n=== Hasil Eliminasi Gauss ===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n=== Hasil Eliminasi Gauss ===\n");
+        saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
-    public String eliminasiGaussJordan() {
+    public static String eliminasiGaussJordan(Matrix augmented, StringBuilder saveData) {
         StringBuilder sb = new StringBuilder();
-        sb.append("===Eliminasi Gauss-Jordan===\n");
+        sb.append("=== Eliminasi Gauss-Jordan ===\n");
 
         Matrix mat = augmented.copy();
 
@@ -33,24 +31,160 @@ public class SPLSolver {
         int barisTerpakai = eliminasiMaju(mat, sb);
 
         eliminasiMundur(mat, barisTerpakai, sb);
-        sb.append("\n===Hasil Eliminasi Gauss-Jordan===\n");
+        sb.append("\n=== Hasil Eliminasi Gauss-Jordan ===\n");
         sb.append(tipeSolusiGauss(mat, barisTerpakai));
+        saveData.append("\n=== Hasil Eliminasi Gauss-Jordan ===\n");
+        saveData.append(tipeSolusiGauss(mat, barisTerpakai));
         return sb.toString();
     }
 
-    public String kaidahCramer() {
-        // TODO: Implementasi metode Cramer
-        return "Kaidah Cramer belum diimplementasi.";
+    public static String kaidahCramer(Matrix augmented, boolean useKofaktor, StringBuilder saveData) {
+        StringBuilder langkah = new StringBuilder();
+        StringBuilder simpan = new StringBuilder();
+        langkah.append("=== METODE KAIDAH CRAMER === \n");
+        int m = augmented.getBaris();
+        int n = augmented.getKolom() - 1;
+        if (m != n) {
+            saveData.append("\n=== Hasil Kaidah Cramer ===\n");
+            saveData.append("Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
+            throw new IllegalArgumentException(
+                    "Kaidah Cramer hanya berlaku untuk SPL dengan jumlah persamaan = jumlah variabel.");
+        }
+
+        Matrix A = new Matrix(m, n);
+        Matrix B = new Matrix(m, 1);
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                A.setElement(i, j, augmented.getElement(i, j));
+            }
+            B.setElement(i, 0, augmented.getElement(i, n));
+        }
+
+        langkah.append("Matriks A:\n").append(Matrix.matrixToString(A)).append("\n");
+        langkah.append("Matriks B:\n").append(Matrix.matrixToString(B)).append("\n");
+
+        DeterminanSolver.DeterminantResult detARes = useKofaktor ? DeterminanSolver.langkahEkspansiKofaktor(A, simpan)
+                : DeterminanSolver.langkahReduksiBaris(A, simpan);
+        for (String step : detARes.getLangkah()) {
+            langkah.append(step).append("\n");
+        }
+
+        double detA = detARes.getValue();
+        langkah.append("Determinan matriks A = ").append(Matrix.formatAngka(detA)).append("\n\n");
+        if (Math.abs(detA) < 1e-10) {
+            langkah.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
+            saveData.append("\n=== Hasil Kaidah Cramer ===\n");
+            saveData.append("SPL tidak memiliki solusi unik karena det(A) = 0 \n");
+            return langkah.toString();
+        }
+
+        double[] xi = new double[n];
+        for (int i = 0; i < n; i++) {
+            Matrix sub = new Matrix(m, n);
+            for (int j = 0; j < n; j++) {
+                for (int k = 0; k < n; k++) {
+                    if (k == i) {
+                        sub.setElement(j, k, B.getElement(j, 0));
+                    } else {
+                        sub.setElement(j, k, A.getElement(j, k));
+                    }
+                }
+            }
+
+            langkah.append("=== Matriks A").append(i + 1).append(" (kolom ").append(i + 1)
+                    .append(" diganti dengan matriks B) === \n");
+            langkah.append(Matrix.matrixToString(sub)).append("\n");
+
+            DeterminanSolver.DeterminantResult detSubRes = useKofaktor
+                    ? DeterminanSolver.langkahEkspansiKofaktor(sub, simpan)
+                    : DeterminanSolver.langkahReduksiBaris(sub, simpan);
+            for (String step : detSubRes.getLangkah()) {
+                langkah.append(step).append("\n");
+            }
+
+            double detSub = detSubRes.getValue();
+            langkah.append("det(A").append(i + 1).append(") = ").append(Matrix.formatAngka(detSub)).append("\n");
+
+            xi[i] = detSub / detA;
+        }
+        saveData.append("\n=== Hasil Kaidah Cramer ===\n");
+        for (int i = 0; i < n; i++) {
+            langkah.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
+                    .append(Matrix.formatAngka(xi[i])).append("\n");
+            saveData.append("x").append(i + 1).append(" = det(A").append(i + 1).append(") / det(A) = ")
+                    .append(Matrix.formatAngka(xi[i])).append("\n");
+        }
+        return langkah.toString();
+
     }
 
-    public String metodeMatriksBalikan() {
-        // TODO: Implementasi metode matriks balikan
-        return "Metode Balikan belum diimplementasi.";
+    public static void metodeMatriksBalikan(Matrix M, boolean useAugment, StringBuilder saveData) {
+        int n = M.getBaris();
+        int m = M.getKolom();
+        if (m - 1 != n) {
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            saveData.append("Matrix harus berukuran (N x N+1).");
+            throw new IllegalArgumentException("Matrix harus berukuran (N x N+1).");
+        }
+
+        System.out.println("Menjadikan Matriks dalam format Ax = b:");
+        int x = M.getKolom() - 1;
+        String matriksAsString = Matrix.matrixToString(M);
+        String formatted = matriksAsString.replaceAll("(?m)^(\\[(?:\\s*\\S+){" + x + "})", "$1  |");
+        System.out.println(formatted);
+
+        Matrix matrixA = new Matrix(n, m - 1);
+        Matrix matrixb = new Matrix(n, 1);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (j < m - 1) {
+                    matrixA.setElement(i, j, M.getElement(i, j));
+                } else {
+                    matrixb.setElement(i, 0, M.getElement(i, j));
+                }
+            }
+        }
+        Matrix inversA;
+        if (useAugment) {
+            System.out.println("\nMencari nilai Invers dari Matriks A dengan Metode Augment:");
+            inversA = InverseSolver.inverseMetodeAugment(matrixA);
+        } else {
+            System.out.println("\nMencari nilai Invers dari Matriks A dengan Metode Adjoin:");
+            inversA = InverseSolver.inverseMetodeAdjoin(matrixA);
+        }
+
+        if (inversA == null) {
+            System.out.print("SPL tidak memiliki solusi yang unik.\n");
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            saveData.append(
+                    "SPL tidak memiliki solusi yang unik karena matriks tidak memiliki invers (bersifat singular).\n");
+        } else {
+            System.out.println("\nHasil Invers Matriks A:");
+            System.out.println(Matrix.matrixToString(inversA));
+
+            System.out.println("Mencari nilai x dengan x = Invers Matriks A * b");
+            Matrix result = new Matrix(n, 1);
+            for (int i = 0; i < n; i++) {
+                double sum = 0;
+                for (int j = 0; j < n; j++) {
+                    sum += inversA.getElement(i, j) * matrixb.getElement(j, 0);
+                }
+                result.setElement(i, 0, sum);
+            }
+            saveData.append("\n=== Hasil Metode Matriks Balikan ===\n");
+            System.out.println("Hasil Metode Matriks Balikan:");
+            for (int i = 0; i < n; i++) {
+                System.out.println("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+                saveData.append("x" + (i + 1) + " = " + String.format(Locale.US, "%.3f", result.getElement(i, 0)));
+                saveData.append("\n");
+            }
+        }
     }
 
     // Fungsi Bantuan
 
-    private void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
+    public static void eliminasiMundur(Matrix mat, int barisTerpakai, StringBuilder sb) {
         int nVar = mat.getKolom() - 1;
 
         for (int i = barisTerpakai - 1; i >= 0; i--) {
@@ -83,51 +217,70 @@ public class SPLSolver {
         int n = mat.getKolom();
         int nBaris = 0;
 
-        sb.append("Matriks awal (" + mat.getBaris() + "x" + mat.getKolom() + "):");
-        sb.append("\n" + Matrix.matrixToString(mat) + "\n");
+        sb.append("Matriks awal (" + m + "x" + n + "):\n");
+        sb.append(Matrix.matrixToString(mat)).append("\n");
 
         for (int col = 0; col < n - 1 && nBaris < m; col++) {
             int barisPivot = Matrix.cariPivotBaris(mat, col);
 
-            if (Math.abs(mat.getElement(barisPivot, col)) < 1e-10) {
-                sb.append("\nKolom " + (col + 1) + " di-skip karena pivot = 0\n");
+            if (barisPivot == -1 || barisPivot >= m) {
+                sb.append("\nKolom " + (col + 1) + " dilewati (pivot tidak valid)\n");
                 continue;
             }
 
-            sb.append("\n=== Kolom " + (col + 1) + " ===\n");
+            double pivotVal = mat.getElement(barisPivot, col);
+
+            if (Math.abs(pivotVal) < 1e-12) {
+                sb.append("\nKolom ").append(col + 1)
+                        .append(" dilewati (pivot terlalu kecil ≈ 0)\n");
+                continue;
+            }
+
+            sb.append("\n=== Kolom ").append(col + 1).append(" ===\n");
 
             if (barisPivot != nBaris) {
                 Matrix.tukarBaris(mat, barisPivot, nBaris);
-                sb.append("Tukar baris " + (barisPivot + 1) + " dengan baris " + (nBaris + 1) + ":\n");
-                sb.append(Matrix.matrixToString(mat) + "\n");
-                sb.append("\n");
+                sb.append("Tukar baris ").append(barisPivot + 1)
+                        .append(" dengan baris ").append(nBaris + 1).append(":\n");
+                sb.append(Matrix.matrixToString(mat)).append("\n");
             }
 
-            double nilaiPivot = mat.getElement(nBaris, col);
-            for (int j = col; j < n; j++) {
-                mat.setElement(nBaris, j, mat.getElement(nBaris, j) / nilaiPivot);
+            pivotVal = mat.getElement(nBaris, col);
+
+            if (Math.abs(pivotVal) > 1e-12) {
+                for (int j = col; j < n; j++) {
+                    mat.setElement(nBaris, j, mat.getElement(nBaris, j) / pivotVal);
+                }
             }
-            sb.append("Buat leading 1 di baris " + (nBaris + 1) + ":\n");
-            sb.append(Matrix.matrixToString(mat) + "\n");
-            sb.append("\n");
+
+            sb.append("Normalisasi baris ").append(nBaris + 1)
+                    .append(" (pivot = 1):\n");
+            sb.append(Matrix.matrixToString(mat)).append("\n");
 
             for (int i = nBaris + 1; i < m; i++) {
                 double faktor = mat.getElement(i, col);
-                if (Math.abs(faktor) < 1e-10)
+                if (Math.abs(faktor) < 1e-12)
                     continue;
+
                 for (int j = col; j < n; j++) {
-                    mat.setElement(i, j, mat.getElement(i, j) - faktor * mat.getElement(nBaris, j));
+                    double newVal = mat.getElement(i, j) - faktor * mat.getElement(nBaris, j);
+                    if (Double.isNaN(newVal) || Double.isInfinite(newVal))
+                        newVal = 0;
+                    mat.setElement(i, j, newVal);
                 }
-                sb.append("Eliminasi baris " + (i + 1) + " menggunakan baris " + (nBaris + 1) + ":\n");
-                sb.append(Matrix.matrixToString(mat) + "\n");
+
+                sb.append("Eliminasi baris ").append(i + 1)
+                        .append(" menggunakan baris ").append(nBaris + 1).append(":\n");
+                sb.append(Matrix.matrixToString(mat)).append("\n");
             }
 
             nBaris++;
         }
+
         return nBaris;
     }
 
-    private String tipeSolusiGauss(Matrix A, int barisTerpakai) {
+    private static String tipeSolusiGauss(Matrix A, int barisTerpakai) {
         int nVar = A.getKolom() - 1;
         boolean tidakAdaSolusi = false;
         int rank = 0;
@@ -184,7 +337,7 @@ public class SPLSolver {
         return solusi;
     }
 
-    private String solusiUnik(double[] solusi) {
+    private static String solusiUnik(double[] solusi) {
         StringBuilder sb = new StringBuilder("Solusi Unik:\n");
 
         for (int i = 0; i < solusi.length; i++) {
@@ -194,7 +347,7 @@ public class SPLSolver {
         return sb.toString();
     }
 
-    private String solusiTakHingga(Matrix A, int rank) {
+    private static String solusiTakHingga(Matrix A, int rank) {
         int nVar = A.getKolom() - 1;
         StringBuilder sb = new StringBuilder("Solusi Tak Hingga:\n");
         boolean[] isPivotVar = new boolean[nVar];
@@ -326,9 +479,9 @@ public class SPLSolver {
 // { -2, 1, 2, -3 }
 // };
 // Matrix augmentedMatrix = new Matrix(data);
-// SPLSolver solver = new SPLSolver(augmentedMatrix);
+// SPLSolver solver = new SPLSolver();
 
-// System.out.println(solver.eliminasiGaussJordan());
+// System.out.println(SPLSolver.eliminasiGaussJordan(augmentedMatrix));
 // }
 
 // }

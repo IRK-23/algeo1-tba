@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.effect.DropShadow?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<VBox xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1"
+      alignment="TOP_CENTER"
+      spacing="20"
+      prefWidth="700" prefHeight="700"
+      style="-fx-background-color: linear-gradient(to bottom right, #e9f7ef, #c8e4dc);">
+
+    <padding>
+        <Insets top="25" right="25" bottom="25" left="25"/>
+    </padding>
+
+    <children>
+        <Text text="Regresi" fill="#1a1a1a" textAlignment="CENTER">
+            <font>
+                <Font name="Segoe UI Semibold" size="28"/>
+            </font>
+            <effect>
+                <DropShadow radius="3.0" color="#bfbfbf"/>
+            </effect>
+        </Text>
+
+        <!-- Pilih metode -->
+        <HBox alignment="CENTER" spacing="10">
+            <Label text="Metode:"/>
+            <ComboBox fx:id="cbMethod" prefWidth="200"/>
+        </HBox>
+
+        <!-- Jumlah titik -->
+        <HBox alignment="CENTER" spacing="10">
+            <children>
+                <Label text="Jumlah Baris:"/>
+                <TextField fx:id="tfRow" prefWidth="60"/>
+                <Label text="Jumlah Kolom:"/>
+                <TextField fx:id="tfCol" prefWidth="60"/>
+            </children>
+        </HBox>
+
+        <!-- Input matriks -->
+        <ScrollPane fitToWidth="true" fitToHeight="true"
+                    prefHeight="250" prefWidth="600"
+                    style="-fx-background: transparent; -fx-border-color: transparent;">
+            <content>
+                <GridPane fx:id="matrixGrid" alignment="CENTER" hgap="5" vgap="5"/>
+            </content>
+        </ScrollPane>
+
+        <!-- Input Derajat -->
+        <HBox alignment="CENTER" spacing="10">
+            <Label text="Derajat :"/>
+            <TextField fx:id="tfDeg" promptText="contoh: 2.5" prefWidth="100"/>
+        </HBox>
+
+        <!-- Evaluasi -->
+        <VBox alignment="CENTER" spacing="10">
+            <HBox alignment="CENTER" spacing="10">
+                <Label text="Evaluasi pada X:"/>
+                <HBox fx:id="evalContainer" alignment="CENTER" spacing="5"/>
+            </HBox>
+        </VBox>
+
+
+        <HBox alignment="CENTER" spacing="10">
+            <Label text="Evaluasi pada y:"/>
+            <TextField fx:id="tfEvaly" promptText="contoh: 2.5" prefWidth="100"/>
+            <Button fx:id="btnEval" text="Evaluate" prefWidth="100"
+                    style="-fx-background-color: linear-gradient(to bottom, #d7f0e3, #aee1c8);
+                           -fx-text-fill: #1a1a1a; -fx-font-weight: bold;
+                           -fx-background-radius: 10; -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+        </HBox>
+
+        <!-- Tombol Start / Save / Back -->
+        <HBox alignment="CENTER" spacing="15">
+            <Button fx:id="btnStart" text="Start" prefWidth="100" prefHeight="35"
+                    style="-fx-background-color: linear-gradient(to bottom, #d7f0e3, #aee1c8);
+                           -fx-text-fill: #1a1a1a; -fx-font-weight: bold;
+                           -fx-background-radius: 10; -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+
+            <Button fx:id="btnSave" text="Simpan" prefWidth="100" prefHeight="35"
+                    style="-fx-background-color: linear-gradient(to bottom, #c3e1ff, #89bfff);
+                           -fx-text-fill: #1a1a1a; -fx-font-weight: bold;
+                           -fx-background-radius: 10; -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+
+            <Button fx:id="btnBack" text="Kembali" prefWidth="100" prefHeight="35"
+                    style="-fx-background-color: linear-gradient(to bottom, #ffb6b6, #ff6b6b);
+                           -fx-text-fill: white; -fx-font-weight: bold;
+                           -fx-background-radius: 10; -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+        </HBox>
+
+        <!-- Output -->
+        <TextArea fx:id="outputArea"
+                  prefHeight="250" prefWidth="600"
+                  wrapText="true"
+                  editable="false"
+                  style="-fx-control-inner-background: #ffffff;
+                         -fx-font-family: 'Consolas';
+                         -fx-border-radius: 8;
+                         -fx-background-radius: 8;
+                         -fx-border-color: #b0b0b0;"/>
+    </children>
+</VBox>

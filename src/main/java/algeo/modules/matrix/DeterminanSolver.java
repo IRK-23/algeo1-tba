@@ -1,6 +1,5 @@
 package algeo.modules.matrix;
 
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,14 +51,14 @@ public class DeterminanSolver {
         return det;
     }
 
-    public static DeterminantResult langkahEkspansiKofaktor(Matrix matrix) {
+    public static DeterminantResult langkahEkspansiKofaktor(Matrix matrix, StringBuilder saveData) {
         if (matrix.getBaris() != matrix.getKolom()) {
             throw new IllegalArgumentException(
                     "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
         }
 
         List<String> langkah = new ArrayList<>();
-        langkah.add("=== PERHITUNGAN DETERMINAN METODE EKSPANSI KOFAKTOR ===");
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE EKSPANSI KOFAKTOR ===\n");
         langkah.add("Matriks awal (" + matrix.getBaris() + "x" + matrix.getKolom() + "):");
         langkah.add(Matrix.matrixToString(matrix));
         langkah.add("");
@@ -68,11 +67,13 @@ public class DeterminanSolver {
         langkah.add("");
         langkah.add("=== HASIL DETERMINAN ===");
         langkah.add("Determinan = " + Matrix.formatAngka(hasil));
+        saveData.append("\n=== HASIL DETERMINAN ===\n");
+        saveData.append("Determinan = " + Matrix.formatAngka(hasil));
 
         return new DeterminantResult(hasil, langkah);
     }
 
-    public static DeterminantResult langkahReduksiBaris(Matrix matrix) {
+    public static DeterminantResult langkahReduksiBaris(Matrix matrix, StringBuilder saveData) {
         if (matrix.getBaris() != matrix.getKolom()) {
             throw new IllegalArgumentException(
                     "Matrix harus berbentuk persegi (NxN) agar dapat dihitung determinannya.");
@@ -83,7 +84,7 @@ public class DeterminanSolver {
         double det = 1;
         List<String> langkah = new ArrayList<>();
 
-        langkah.add("=== PERHITUNGAN DETERMINAN METODE REDUKSI BARIS / OBE ===");
+        langkah.add("=== PERHITUNGAN DETERMINAN METODE REDUKSI BARIS / OBE ===\n");
         langkah.add("Matriks awal (" + copy.getBaris() + "x" + copy.getKolom() + "):");
         langkah.add(Matrix.matrixToString(copy));
         langkah.add("");
@@ -95,6 +96,8 @@ public class DeterminanSolver {
 
             if (copy.getElement(pivotRow, i) == 0) {
                 langkah.add("Pivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
+                saveData.append("\n=== HASIL DETERMINAN ===");
+                saveData.append("\nPivot pada kolom " + (i + 1) + " adalah 0, sehingga determinan = 0");
                 det = 0;
                 return new DeterminantResult(det, langkah);
             }
@@ -110,7 +113,6 @@ public class DeterminanSolver {
             double pivot = copy.getElement(i, i);
             det *= pivot;
             langkah.add("Pivot pada posisi [" + (i + 1) + "," + (i + 1) + "] = " + Matrix.formatAngka(pivot));
-            langkah.add("Determinan sementara = " + Matrix.formatAngka(det));
             langkah.add("");
 
             boolean hasElimination = false;
@@ -165,13 +167,15 @@ public class DeterminanSolver {
         langkah.add("=== HASIL DETERMINAN ===");
         langkah.add("Matriks segitiga atas:");
         langkah.add(Matrix.matrixToString(copy));
+        saveData.append("\n=== HASIL DETERMINAN ===");
+        saveData.append("\nDeterminan = perkalian elemen diagonal utama = " + Matrix.formatAngka(det));
         langkah.add("Determinan = perkalian elemen diagonal utama = " + Matrix.formatAngka(det));
 
         return new DeterminantResult(det, langkah);
     }
 
     // Fungsi Pembantu
-    private static double rekursifKofaktor(Matrix matrix) {
+    public static double rekursifKofaktor(Matrix matrix) {
         int n = matrix.getBaris();
         if (n == 1)
             return matrix.getElement(0, 0);
@@ -204,9 +208,12 @@ public class DeterminanSolver {
         if (n == 2) {
             double det = matrix.getElement(0, 0) * matrix.getElement(1, 1)
                     - matrix.getElement(0, 1) * matrix.getElement(1, 0);
-            langkah.add(indent + "Matriks 2x2:");
-            langkah.add(indent + Matrix.matrixToString(matrix));
-            langkah.add(indent + "determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
+            langkah.add("Matriks 2x2:");
+            String[] lines = Matrix.matrixToString(matrix).stripTrailing().split("\n");
+            for (String line : lines) {
+                langkah.add(line);
+            }
+            langkah.add("Determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
                     + Matrix.formatAngka(matrix.getElement(1, 1)) + ") - ("
                     + Matrix.formatAngka(matrix.getElement(0, 1)) + ")x(" + Matrix.formatAngka(matrix.getElement(1, 0))
                     + ") = "
@@ -215,21 +222,23 @@ public class DeterminanSolver {
         }
 
         double det = 0;
-        langkah.add(indent + "Ekspansi sepanjang baris 1:");
+        langkah.add("Ekspansi sepanjang baris 1:");
         for (int i = 0; i < n; i++) {
             double elmt = matrix.getElement(0, i);
             if (elmt != 0) {
                 Matrix minor = getMinor(matrix, 0, i);
                 int sign = (i % 2 == 0) ? 1 : -1;
 
-                langkah.add(indent + "Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
-                langkah.add(indent + "Minor M1" + (i + 1) + ":");
-                langkah.add(indent + Matrix.matrixToString(minor));
-
+                langkah.add("Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
+                langkah.add("Minor M1" + (i + 1) + ":");
+                String[] lines = Matrix.matrixToString(minor).stripTrailing().split("\n");
+                for (String line : lines) {
+                    langkah.add(line);
+                }
                 double minorDet = langkahRekursifKofaktor(minor, level + 1, langkah);
                 double kofaktor = sign * elmt * minorDet;
 
-                langkah.add(indent + "Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
+                langkah.add("Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
                         + " x " + Matrix.formatAngka(minorDet) + " = " + Matrix.formatAngka(kofaktor));
                 det += kofaktor;
             }
