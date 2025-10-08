@@ -690,7 +690,7 @@ public class Input {
 
                 if (ekspektasiKolom == -1) {
                     ekspektasiKolom = tokens.length;
-                    if (ekspektasiKolom > 6) {
+                    if (ekspektasiKolom > 4) {
                         throw new Exception("Melebihi ukuran kolom maksimum yaitu 4 elemen saja");
                     }
                 } else if (tokens.length != ekspektasiKolom) {

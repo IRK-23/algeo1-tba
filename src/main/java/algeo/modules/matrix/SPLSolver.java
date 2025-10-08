@@ -217,47 +217,66 @@ public class SPLSolver {
         int n = mat.getKolom();
         int nBaris = 0;
 
-        sb.append("Matriks awal (" + mat.getBaris() + "x" + mat.getKolom() + "):");
-        sb.append("\n" + Matrix.matrixToString(mat) + "\n");
+        sb.append("Matriks awal (" + m + "x" + n + "):\n");
+        sb.append(Matrix.matrixToString(mat)).append("\n");
 
         for (int col = 0; col < n - 1 && nBaris < m; col++) {
             int barisPivot = Matrix.cariPivotBaris(mat, col);
 
-            if (Math.abs(mat.getElement(barisPivot, col)) < 1e-10) {
-                sb.append("\nKolom " + (col + 1) + " di-skip karena pivot = 0\n");
+            if (barisPivot == -1 || barisPivot >= m) {
+                sb.append("\nKolom " + (col + 1) + " dilewati (pivot tidak valid)\n");
                 continue;
             }
 
-            sb.append("\n=== Kolom " + (col + 1) + " ===\n");
+            double pivotVal = mat.getElement(barisPivot, col);
+
+            if (Math.abs(pivotVal) < 1e-12) {
+                sb.append("\nKolom ").append(col + 1)
+                        .append(" dilewati (pivot terlalu kecil ≈ 0)\n");
+                continue;
+            }
+
+            sb.append("\n=== Kolom ").append(col + 1).append(" ===\n");
 
             if (barisPivot != nBaris) {
                 Matrix.tukarBaris(mat, barisPivot, nBaris);
-                sb.append("Tukar baris " + (barisPivot + 1) + " dengan baris " + (nBaris + 1) + ":\n");
-                sb.append(Matrix.matrixToString(mat) + "\n");
-                sb.append("\n");
+                sb.append("Tukar baris ").append(barisPivot + 1)
+                        .append(" dengan baris ").append(nBaris + 1).append(":\n");
+                sb.append(Matrix.matrixToString(mat)).append("\n");
             }
 
-            double nilaiPivot = mat.getElement(nBaris, col);
-            for (int j = col; j < n; j++) {
-                mat.setElement(nBaris, j, mat.getElement(nBaris, j) / nilaiPivot);
+            pivotVal = mat.getElement(nBaris, col);
+
+            if (Math.abs(pivotVal) > 1e-12) {
+                for (int j = col; j < n; j++) {
+                    mat.setElement(nBaris, j, mat.getElement(nBaris, j) / pivotVal);
+                }
             }
-            sb.append("Buat leading 1 di baris " + (nBaris + 1) + ":\n");
-            sb.append(Matrix.matrixToString(mat) + "\n");
-            sb.append("\n");
+
+            sb.append("Normalisasi baris ").append(nBaris + 1)
+                    .append(" (pivot = 1):\n");
+            sb.append(Matrix.matrixToString(mat)).append("\n");
 
             for (int i = nBaris + 1; i < m; i++) {
                 double faktor = mat.getElement(i, col);
-                if (Math.abs(faktor) < 1e-10)
+                if (Math.abs(faktor) < 1e-12)
                     continue;
+
                 for (int j = col; j < n; j++) {
-                    mat.setElement(i, j, mat.getElement(i, j) - faktor * mat.getElement(nBaris, j));
+                    double newVal = mat.getElement(i, j) - faktor * mat.getElement(nBaris, j);
+                    if (Double.isNaN(newVal) || Double.isInfinite(newVal))
+                        newVal = 0;
+                    mat.setElement(i, j, newVal);
                 }
-                sb.append("Eliminasi baris " + (i + 1) + " menggunakan baris " + (nBaris + 1) + ":\n");
-                sb.append(Matrix.matrixToString(mat) + "\n");
+
+                sb.append("Eliminasi baris ").append(i + 1)
+                        .append(" menggunakan baris ").append(nBaris + 1).append(":\n");
+                sb.append(Matrix.matrixToString(mat)).append("\n");
             }
 
             nBaris++;
         }
+
         return nBaris;
     }
 

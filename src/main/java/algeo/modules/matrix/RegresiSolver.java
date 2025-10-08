@@ -1,4 +1,5 @@
 package algeo.modules.matrix;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -7,34 +8,40 @@ import java.util.Collections;
 
 public class RegresiSolver {
 
-    public static List<int[]> generateKombinasiExp(int n, int derajat){
+    public static List<int[]> generateKombinasiExp(int n, int derajat) {
         List<int[]> kombinasi = new ArrayList<>();
         int[] currentKombinasi = new int[n];
         generateKombinasiRec(0, derajat, currentKombinasi, kombinasi);
         Collections.sort(kombinasi, (a, b) -> {
-            int sumA = 0 ; for(int x : a) sumA += x;
-            int sumB = 0; for(int y: b) sumB += y;
-            if (sumA != sumB) return Integer.compare(sumA, sumB);
+            int sumA = 0;
+            for (int x : a)
+                sumA += x;
+            int sumB = 0;
+            for (int y : b)
+                sumB += y;
+            if (sumA != sumB)
+                return Integer.compare(sumA, sumB);
             for (int i = 0; i < a.length; i++) {
-                if (a[i] != b[i]) return Integer.compare(b[i], a[i]);
+                if (a[i] != b[i])
+                    return Integer.compare(b[i], a[i]);
             }
             return 0;
         });
         return kombinasi;
     }
 
-    public static void generateKombinasiRec(int index, int derajat, int[] currentKombinasi, List<int[]> kombinasi){
-        if (index == currentKombinasi.length){
+    public static void generateKombinasiRec(int index, int derajat, int[] currentKombinasi, List<int[]> kombinasi) {
+        if (index == currentKombinasi.length) {
             kombinasi.add(currentKombinasi.clone());
             return;
         }
 
-        for (int i = 0 ; i <= derajat ; i++){
+        for (int i = 0; i <= derajat; i++) {
             currentKombinasi[index] = i;
-            generateKombinasiRec(index + 1, derajat-i, currentKombinasi, kombinasi);
+            generateKombinasiRec(index + 1, derajat - i, currentKombinasi, kombinasi);
         }
     }
-    
+
     public static String buildEquationString(Matrix beta, List<int[]> termExponents) {
         StringBuilder sb = new StringBuilder();
         sb.append("y = ");
@@ -49,13 +56,11 @@ public class RegresiSolver {
 
             if (i == 0) {
                 sb.append(String.format(Locale.US, "%.4f", koefisien));
-            } 
-            else {
+            } else {
                 if (koefisien > 0) {
                     sb.append(" + ");
                     sb.append(String.format(Locale.US, "%.4f", koefisien));
-                } 
-                else {
+                } else {
                     sb.append(" - ");
                     sb.append(String.format(Locale.US, "%.4f", Math.abs(koefisien)));
                 }
@@ -75,7 +80,7 @@ public class RegresiSolver {
         }
         return sb.toString();
     }
-    
+
     public static class RegressionResult {
         public Matrix beta;
         public List<int[]> termExponents;
@@ -86,7 +91,7 @@ public class RegresiSolver {
             termExponents = t;
             equation = eq;
         }
-    }    
+    }
 
     public static RegressionResult regresiPolinomialBerganda(Matrix M, int derajat) {
 
@@ -94,33 +99,35 @@ public class RegresiSolver {
         System.out.println("Jumlah data: " + M.getBaris());
         System.out.println("Jumlah variabel independen: " + (M.getKolom() - 1));
         System.out.println("Derajat polinomial: " + derajat);
-        System.out.println("\nMembentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
+        System.out.println(
+                "\nMembentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
         System.out.println("Matriks Augmented Data:");
         System.out.println(Matrix.matrixToString(M));
         System.out.println("\nMembentuk persamaan matriks XT X Res = XT Y");
         System.out.println("Y adalah matriks data variable dependen (kolom terakhir matriks augmented data)");
-        System.out.println("X adalah matriks yang berisi semua kombinasi variable independen (selain kolom terakhir) dengan pangkat 0 sampai derajat");
+        System.out.println(
+                "X adalah matriks yang berisi semua kombinasi variable independen (selain kolom terakhir) dengan pangkat 0 sampai derajat");
 
         int nX = M.getBaris();
-        int banyakVariabel = M.getKolom()-1;
+        int banyakVariabel = M.getKolom() - 1;
         List<int[]> kombinasi = generateKombinasiExp(banyakVariabel, derajat);
         int mX = kombinasi.size();
-        
+
         Matrix X = new Matrix(nX, mX);
         Matrix Y = new Matrix(nX, 1);
 
         System.out.println("\nMatriks Y:");
-        for (int i = 0 ; i < nX ; i++){
-            Y.setElement(i, 0, M.getElement(i, M.getKolom()-1));
+        for (int i = 0; i < nX; i++) {
+            Y.setElement(i, 0, M.getElement(i, M.getKolom() - 1));
         }
         System.out.println(Matrix.matrixToString(Y));
 
         System.out.println("\nMatriks X: ");
-        for (int i = 0 ; i < nX ; i++){
-            for(int j = 0 ; j < mX ; j++){
+        for (int i = 0; i < nX; i++) {
+            for (int j = 0; j < mX; j++) {
                 int[] pangkat = kombinasi.get(j);
                 double nilaiSuku = 1.0;
-                for(int k = 0 ; k < banyakVariabel ; k++){
+                for (int k = 0; k < banyakVariabel; k++) {
                     double nilaiX = M.getElement(i, k);
                     nilaiSuku *= Math.pow(nilaiX, pangkat[k]);
                 }
@@ -197,7 +204,8 @@ public class RegresiSolver {
 
             double[] xBaru = new double[jumlahVariabel];
             System.out.println("Masukkan nilai variabel independen yang baru untuk prediksi nilai variabel dependen");
-            System.out.println("Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung galat");
+            System.out.println(
+                    "Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung galat");
             System.out.println("Masukkan nilai untuk setiap variabel independen:");
             for (int i = 0; i < jumlahVariabel; i++) {
                 while (true) {
@@ -216,7 +224,7 @@ public class RegresiSolver {
             for (int i = 0; i < beta.getBaris(); i++) {
                 double koefisien = beta.getElement(i, 0);
                 int[] pangkat = resepSuku.get(i);
-                
+
                 double nilaiSuku = 1.0;
                 for (int k = 0; k < jumlahVariabel; k++) {
                     nilaiSuku *= Math.pow(xBaru[k], pangkat[k]);
@@ -226,18 +234,57 @@ public class RegresiSolver {
 
             System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.4f", yPrediksi));
 
-            System.out.print("\nMasukkan nilai y sesuai dengan data untuk menghilangkan data (kosongkan jika tidak ada): ");
+            System.out.print("\\n" + //
+                    "Masukkan nilai y sesuai dengan data yang dimiliki (kosongkan jika tidak ada):");
             String yAktualStr = sc.nextLine().trim();
             if (!yAktualStr.isEmpty()) {
                 try {
                     double yAktual = Double.parseDouble(yAktualStr.replace(',', '.'));
                     double galat = yAktual - yPrediksi;
                     System.out.println(String.format(Locale.US, "Nilai y aktual: %.4f", yAktual));
-                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.4f", Math.abs(galat)));
+                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.4f",
+                            Math.abs(galat)));
                 } catch (NumberFormatException e) {
                     System.out.println("Input y aktual tidak valid, perhitungan galat dilewati.");
                 }
             }
         }
+    }
+
+    // Versi Gui
+    public static String evaluasiModel(Matrix beta, List<int[]> termExponents, int numX, double[] xVals,
+            String yInput) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== EVALUASI MODEL REGRESI ===\n");
+
+        // Hitung nilai hasil prediksi
+        double predictedY = 0;
+        for (int i = 0; i < termExponents.size(); i++) {
+            int[] term = termExponents.get(i);
+            double termValue = 1.0;
+            for (int j = 0; j < numX; j++) {
+                termValue *= Math.pow(xVals[j], term[j]);
+            }
+            predictedY += termValue * beta.getElement(i, 0);
+        }
+
+        sb.append(String.format("Nilai hasil prediksi f(x) = %.4f\n", predictedY));
+
+        // Jika user memasukkan nilai Y sebenarnya
+        if (yInput != null && !yInput.trim().isEmpty()) {
+            try {
+                double actualY = Double.parseDouble(yInput.trim());
+                double galat = Math.abs(actualY - predictedY);
+                sb.append(String.format("Nilai sebenarnya Y = %.4f\n", actualY));
+                sb.append(String.format("Galat absolut = %.4f\n", galat));
+            } catch (NumberFormatException e) {
+                sb.append("⚠️ Input Y tidak valid, galat tidak dapat dihitung.\n");
+            }
+        } else {
+            sb.append("(Tidak ada input Y, galat tidak dihitung)\n");
+        }
+
+        sb.append("==============================\n");
+        return sb.toString();
     }
 }
