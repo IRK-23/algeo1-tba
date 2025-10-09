@@ -1,9 +1,0 @@
-=== Determinan Metode Reduksi Baris ===
-
-=== Input ===
-3 2 −1
-1 6 3
-2 −4 0
-
-=== HASIL DETERMINAN ===
-Determinan = perkalian elemen diagonal utama = 64

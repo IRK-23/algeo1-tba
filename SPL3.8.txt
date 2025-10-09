@@ -1,9 +1,0 @@
-=== SPL Metode Cramer ===
-
-=== Input ===
-1 2 1 1
-2 2 0 2
-3 4 1 2
-
-=== Hasil Kaidah Cramer ===
-SPL tidak memiliki solusi unik karena det(A) = 0 

@@ -1,7 +1,0 @@
-=== SPL Metode Matriks Balikan ===
-
-=== Input ===
-1 2 1 1
-2 2 0 2
-3 4 1 2
-SPL tidak memiliki solusi yang unik karena matriks bersifat singular dan tidak memiliki invers

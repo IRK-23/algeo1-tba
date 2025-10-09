@@ -448,7 +448,6 @@ import java.util.List;
 import java.util.Locale;
 
 import algeo.modules.Input;
-import algeo.modules.Input.RegressionInput;
 import algeo.modules.matrix.DeterminanSolver;
 import algeo.modules.matrix.InterpolasiSolver;
 import algeo.modules.matrix.InverseSolver;
@@ -1199,10 +1198,6 @@ public class App extends Application {
         // Set metode regresi
         cbMethod.getItems().addAll("Regresi Polinomial Berganda");
         cbMethod.setValue("Regresi Polinomial Berganda");
-
-        // Redirect output ke TextArea
-        System.setOut(new java.io.PrintStream(new ConsoleRedirect(outputArea), true));
-        System.setErr(new java.io.PrintStream(new ConsoleRedirect(outputArea), true));
 
         // Regenerasi grid kalau jumlah baris/kolom berubah
         ChangeListener<String> regenerate = (obs, oldVal, newVal) -> regenerateGridForRegresi();
