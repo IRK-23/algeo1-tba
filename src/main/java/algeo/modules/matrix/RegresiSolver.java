@@ -205,7 +205,7 @@ public class RegresiSolver {
             double[] xBaru = new double[jumlahVariabel];
             System.out.println("Masukkan nilai variabel independen yang baru untuk prediksi nilai variabel dependen");
             System.out.println(
-                    "Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung galat");
+                    "Masukkan nilai variabel independen dan variabel dependen yang sama dengan data yang dimiliki untuk menghitung sisaan");
             System.out.println("Masukkan nilai untuk setiap variabel independen:");
             for (int i = 0; i < jumlahVariabel; i++) {
                 while (true) {
@@ -240,12 +240,12 @@ public class RegresiSolver {
             if (!yAktualStr.isEmpty()) {
                 try {
                     double yAktual = Double.parseDouble(yAktualStr.replace(',', '.'));
-                    double galat = yAktual - yPrediksi;
+                    double sisaan = yAktual - yPrediksi;
                     System.out.println(String.format(Locale.US, "Nilai y aktual: %.3f", yAktual));
-                    System.out.println(String.format(Locale.US, "Nilai Absolut Galat (mendekati 0 lebih baik): %.3f",
-                            Math.abs(galat)));
+                    System.out.println(String.format(Locale.US, "Nilai Absolut sisaan (mendekati 0 lebih baik): %.3f",
+                            Math.abs(sisaan)));
                 } catch (NumberFormatException e) {
-                    System.out.println("Input y aktual tidak valid, perhitungan galat dilewati.");
+                    System.out.println("Input y aktual tidak valid, perhitungan sisaan dilewati.");
                 }
             }
         }
@@ -274,14 +274,14 @@ public class RegresiSolver {
         if (yInput != null && !yInput.trim().isEmpty()) {
             try {
                 double actualY = Double.parseDouble(yInput.trim());
-                double galat = Math.abs(actualY - predictedY);
+                double sisaan = Math.abs(actualY - predictedY);
                 sb.append(String.format("Nilai sebenarnya Y = %.3f\n", actualY));
-                sb.append(String.format("Galat absolut = %.3f\n", galat));
+                sb.append(String.format("sisaan absolut = %.3f\n", sisaan));
             } catch (NumberFormatException e) {
-                sb.append("⚠️ Input Y tidak valid, galat tidak dapat dihitung.\n");
+                sb.append("⚠️ Input Y tidak valid, sisaan tidak dapat dihitung.\n");
             }
         } else {
-            sb.append("(Tidak ada input Y, galat tidak dihitung)\n");
+            sb.append("(Tidak ada input Y, sisaan tidak dihitung)\n");
         }
 
         sb.append("==============================\n");
