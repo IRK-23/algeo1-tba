@@ -98,7 +98,7 @@ public class RegresiSolver {
         System.out.println("\n=====Mencari Regresi Polinomial Berganda=====");
         System.out.println("Jumlah data: " + M.getBaris());
         System.out.println("Jumlah variabel independen: " + (M.getKolom() - 1));
-        System.out.println("Derajat polinomial: " + derajat);
+        System.out.println("Derajat regresi: " + derajat);
         System.out.println(
                 "\nMembentuk matriks augmented data, dengan jumlah baris sebanyak data dan jumlah kolom sebanyak variable independen + 1 (variabel dependen)");
         System.out.println("Matriks Augmented Data:");
