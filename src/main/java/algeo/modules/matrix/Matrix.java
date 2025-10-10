@@ -117,8 +117,9 @@ public class Matrix {
     }
 
     public static String formatAngka(double angka) {
-        if (Math.abs(angka) < 1e-10)
-            angka = 0;
+        if (Math.abs(angka) < 1e-9){
+            return "0";
+        }
 
         Locale locale = Locale.US;
 

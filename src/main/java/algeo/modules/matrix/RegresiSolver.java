@@ -234,7 +234,7 @@ public class RegresiSolver {
 
             System.out.println(String.format(Locale.US, "\nHasil Prediksi: %.3f", yPrediksi));
 
-            System.out.print("\\n" + //
+            System.out.print("\n" + //
                     "Masukkan nilai y sesuai dengan data yang dimiliki (kosongkan jika tidak ada):");
             String yAktualStr = sc.nextLine().trim();
             if (!yAktualStr.isEmpty()) {

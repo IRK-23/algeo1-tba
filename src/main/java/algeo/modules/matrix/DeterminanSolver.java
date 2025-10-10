@@ -2,6 +2,7 @@ package algeo.modules.matrix;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DeterminanSolver {
 
@@ -175,75 +176,116 @@ public class DeterminanSolver {
     }
 
     // Fungsi Pembantu
-    public static double rekursifKofaktor(Matrix matrix) {
-        int n = matrix.getBaris();
-        if (n == 1)
-            return matrix.getElement(0, 0);
-        if (n == 2) {
-            return matrix.getElement(0, 0) * matrix.getElement(1, 1)
-                    - matrix.getElement(0, 1) * matrix.getElement(1, 0);
-        }
 
-        double det = 0;
-        for (int i = 0; i < n; i++) {
-            double elmt = matrix.getElement(0, i);
-            if (elmt != 0) {
-                Matrix minor = getMinor(matrix, 0, i);
-                int sign = (i % 2 == 0) ? 1 : -1;
-                det += sign * elmt * rekursifKofaktor(minor);
+    private static boolean isKolomNol(Matrix matrix, int col) {
+        for (int i = 0; i < matrix.getBaris(); i++) {
+            if (Math.abs(matrix.getElement(i, col)) > 1e-9) { 
+                return false;
             }
         }
-        return det;
+        return true;
+    }
+
+    public static double rekursifKofaktor(Matrix matrix) {
+        int n = matrix.getBaris();
+
+        if (isKolomNol(matrix, 0)) {
+            return 0;
+        }
+        
+        if (n == 1) return matrix.getElement(0, 0);
+        if (n == 2) {
+            return matrix.getElement(0, 0) * matrix.getElement(1, 1) - matrix.getElement(0, 1) * matrix.getElement(1, 0);
+        }
+
+        Matrix tempMatrix = matrix.copy();
+        double tandaDeterminan = 1.0; 
+
+        int pivotRow = Matrix.cariPivotBaris(tempMatrix, 0);
+
+        if (pivotRow != 0) {
+            Matrix.tukarBaris(tempMatrix, 0, pivotRow);
+            tandaDeterminan *= -1;
+        }
+
+        double pivotElmt = tempMatrix.getElement(0, 0);
+        for (int i = 1; i < n; i++) {
+            double factor = tempMatrix.getElement(i, 0) / pivotElmt;
+            for (int j = 0; j < n; j++) {
+                double value = tempMatrix.getElement(i, j) - factor * tempMatrix.getElement(0, j);
+                tempMatrix.setElement(i, j, value);
+            }
+        }
+
+        Matrix minor = getMinor(tempMatrix, 0, 0);
+        
+        return tandaDeterminan * pivotElmt * rekursifKofaktor(minor);
     }
 
     private static double langkahRekursifKofaktor(Matrix matrix, int level, List<String> langkah) {
         int n = matrix.getBaris();
-        String indent = "  ".repeat(level);
+
         if (n == 1) {
             double det = matrix.getElement(0, 0);
-            langkah.add(indent + "Matriks 1x1, determinan = " + Matrix.formatAngka(det));
+            langkah.add("Matriks 1x1, determinan = " + Matrix.formatAngka(det));
             return det;
         }
-
         if (n == 2) {
             double det = matrix.getElement(0, 0) * matrix.getElement(1, 1)
                     - matrix.getElement(0, 1) * matrix.getElement(1, 0);
-            langkah.add("Matriks 2x2:");
-            String[] lines = Matrix.matrixToString(matrix).stripTrailing().split("\n");
+            langkah.add("Menghitung determinan matriks 2x2:");
+            
+            String[] lines = Matrix.matrixToString(matrix).split("\n");
             for (String line : lines) {
-                langkah.add(line);
+                langkah.add("   " + line);
             }
-            langkah.add("Determinan = (" + Matrix.formatAngka(matrix.getElement(0, 0)) + ")x("
-                    + Matrix.formatAngka(matrix.getElement(1, 1)) + ") - ("
-                    + Matrix.formatAngka(matrix.getElement(0, 1)) + ")x(" + Matrix.formatAngka(matrix.getElement(1, 0))
-                    + ") = "
-                    + Matrix.formatAngka(det));
+            langkah.add("Determinan = " + Matrix.formatAngka(det));
             return det;
         }
 
-        double det = 0;
-        langkah.add("Ekspansi sepanjang baris 1:");
-        for (int i = 0; i < n; i++) {
-            double elmt = matrix.getElement(0, i);
-            if (elmt != 0) {
-                Matrix minor = getMinor(matrix, 0, i);
-                int sign = (i % 2 == 0) ? 1 : -1;
+        
+        langkah.add("Memproses matriks " + n + "x" + n + ":");
+        langkah.add(Matrix.matrixToString(matrix));
+        
+        if (isKolomNol(matrix, 0)) {
+            langkah.add("Kolom pertama berisi nol semua, determinan = 0.");
+            return 0;
+        }
 
-                langkah.add("Elemen a1" + (i + 1) + " = " + Matrix.formatAngka(elmt));
-                langkah.add("Minor M1" + (i + 1) + ":");
-                String[] lines = Matrix.matrixToString(minor).stripTrailing().split("\n");
-                for (String line : lines) {
-                    langkah.add(line);
+        Matrix tempMatrix = matrix.copy();
+        double tandaDeterminan = 1.0;
+
+        int pivotRow = Matrix.cariPivotBaris(tempMatrix, 0);
+
+        if (pivotRow != 0) {
+            langkah.add(String.format(Locale.US, "Tukar Baris 1 dengan Baris %d", pivotRow + 1));
+            Matrix.tukarBaris(tempMatrix, 0, pivotRow);
+            tandaDeterminan *= -1;
+            langkah.add(Matrix.matrixToString(tempMatrix));
+        }
+
+        langkah.add("Lakukan OBE untuk membuat nol pada kolom pertama:");
+        for (int i = 1; i < n; i++) {
+            double pivotElmt = tempMatrix.getElement(0, 0);
+            double factor = tempMatrix.getElement(i, 0) / pivotElmt;
+            if (Math.abs(factor) > 1e-10) {
+                langkah.add(String.format(Locale.US, "Operasi: R%d = R%d - (%.3f) * R1", i + 1, i + 1, factor));
+                for (int j = 0; j < n; j++) {
+                    double value = tempMatrix.getElement(i, j) - factor * tempMatrix.getElement(0, j);
+                    tempMatrix.setElement(i, j, value);
                 }
-                double minorDet = langkahRekursifKofaktor(minor, level + 1, langkah);
-                double kofaktor = sign * elmt * minorDet;
-
-                langkah.add("Kofaktor C1" + (i + 1) + " = " + (sign == 1 ? "" : "-") + Matrix.formatAngka(elmt)
-                        + " x " + Matrix.formatAngka(minorDet) + " = " + Matrix.formatAngka(kofaktor));
-                det += kofaktor;
             }
         }
-        return det;
+        langkah.add("Matriks setelah OBE:");
+        langkah.add(Matrix.matrixToString(tempMatrix));
+
+        double pivot = tempMatrix.getElement(0, 0);
+        Matrix minor = getMinor(tempMatrix, 0, 0);
+        
+        String tandaStr = (tandaDeterminan == -1) ? "-" : "";
+        langkah.add(String.format(Locale.US, "Determinan = %s%.3f * det(Minor_11)", tandaStr, pivot));
+
+        return tandaDeterminan * pivot * langkahRekursifKofaktor(minor, level + 1, langkah);
     }
 
     private static Matrix getMinor(Matrix matrix, int row, int col) {
