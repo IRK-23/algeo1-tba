@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.effect.DropShadow?>
+
+<VBox xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+      alignment="CENTER"
+      spacing="20"
+      prefWidth="400" prefHeight="180"
+      style="-fx-background-color: linear-gradient(to bottom right, #e9f7ef, #c8e4dc);"
+      >
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Text text="Simpan File" fill="#1a1a1a" textAlignment="CENTER">
+        <font>
+            <Font name="Segoe UI Semibold" size="22.0"/>
+        </font>
+        <effect>
+            <DropShadow radius="3.0" color="#bfbfbf"/>
+        </effect>
+    </Text>
+
+    <VBox alignment="CENTER" spacing="10">
+        <children>
+            <Text text="Tulis nama file:" fill="#1a1a1a"/>
+            <TextField fx:id="tfFileName" prefWidth="250"/>
+        </children>
+    </VBox>
+
+    <!-- Tombol OK / Cancel -->
+    <HBox alignment="CENTER" spacing="20">
+        <children>
+            <Button fx:id="btnOk" text="OK"
+                    prefWidth="100" prefHeight="35"
+                    style="-fx-background-color: linear-gradient(to bottom, #d7f0e3, #aee1c8);
+                           -fx-text-fill: #1a1a1a; -fx-font-weight: bold; -fx-background-radius: 10;
+                           -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+            <Button fx:id="btnCancel" text="Cancel"
+                    prefWidth="100" prefHeight="35"
+                    style="-fx-background-color: linear-gradient(to bottom, #ffb6b6, #ff6b6b);
+                           -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10;
+                           -fx-cursor: hand;">
+                <effect><DropShadow radius="4" color="#a0a0a0"/></effect>
+            </Button>
+        </children>
+    </HBox>
+
+</VBox>

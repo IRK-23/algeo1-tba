@@ -1,0 +1,2344 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin = 3cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[main=indonesian, provide=*]{babel}
+\usepackage{graphicx,float}
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue]{hyperref}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+
+% Konfigurasi penulisan kode Java
+\lstset{
+    backgroundcolor=\color{white},
+    commentstyle=\color{green!60!black},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    frame=single,
+    language=Java
+}
+\setlist[itemize]{noitemsep, topsep=0pt}
+\graphicspath{{images/}{test/Determinan}{test/Invers}{test/SPLAug}{test/SPLAx}{test/SPLU}{test/AplikasiSPL}{test/Interpolasi}}
+\renewcommand{\contentsname}{Daftar Isi}
+\renewcommand{\baselinestretch}{1.15}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.8em}
+
+
+\title{\Huge\textbf{Laporan Tugas Besar 1\\[1ex]}
+        \LARGE \textsc{IF2123 Aljabar Linier dan Geometri}\\[0.5ex]
+        \Large\textsc{Sistem Persamaan Linier, Determinan, dan Penerapannya}\\[0.5ex]
+        \large\textsc{Semester I Tahun 2025/2026}
+        }
+\author{
+    \\ 
+    \includegraphics[width=2.5in]{TBA.jpg}\\\\
+    \large Geraldo Artemius / 13524005\\
+    \large Mikhael Andrian Yonatan / 13524051\\
+    \large Junior Natra Situmorang / 13524055\\
+    }
+    
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+    \Large\textsc{Laboratorium Ilmu dan Rekayasa Komputasi}\\
+    \Large\textsc{Program Studi Teknik Informatika}\\
+    \Large\textsc{Sekolah Teknik Elektro dan Informatika}\\
+    \Large\textsc{Institut Teknologi Bandung}
+\end{center}
+
+\newpage
+\tableofcontents
+
+\newpage
+
+\section{Pendahuluan}
+Aplikasi seperti Photomath telah menjadi solusi populer dalam membantu menyelesaikan berbagai permasalahan matematika, termasuk soal matriks dan sistem persamaan linier yang kompleks. Kemampuan aplikasi tersebut dalam memberikan langkah-langkah penyelesaian secara otomatis tidak terlepas dari penerapan algoritma dan konsep matematika yang kuat, khususnya aljabar linier.
+
+Aljabar linier merupakan salah satu cabang matematika yang sangat penting dalam pengembangan ilmu komputer, teknik, fisika, ekonomi, dan berbagai bidang lainnya. Dalam kehidupan sehari-hari, konsep matriks, dan sistem persamaan linier sering kali diaplikasikan untuk menyelesaikan berbagai persoalan nyata, mulai dari pemodelan data, analisis statistik, hingga simulasi sistem dinamis.
+
+Pada laporan ini, kami akan mengimplementasikan berbagai metode penyelesaian sistem persamaan linier, perhitungan determinan, pencarian invers matriks, interpolasi polinomial, interpolasi kurva Bézier kubik, dan regresi polinomial menggunakan bahasa pemrograman Java dalam bentuk pustaka (library) yang dapat digunakan secara modular dan terdokumentasi dengan baik.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{photomath.jpg}
+    \includegraphics[width=0.5\linewidth]{deeplearning.png}
+    \caption{(1) Photomath App (2) Matrix Multiplication in Deep Learning. \footnotesize 
+    \href{https://www.suara.com/tekno/2020/05/16/200000/pakai-photomath-begini-cara-selesaikan-soal-matematika-dengan-mudah}{1}  
+    \href{https://community.deeplearning.ai/t/matrix-multiplication-in-neural-network/685083}{2}
+    \label{fig:photomath-deeplearning}}
+\end{figure}
+
+Penyelesaian sistem linier sangat krusial dalam pemodelan sirkuit listrik, analisis struktur bangunan, \textit{deep learning}, hingga pemrosesan citra digital. Sementara itu, interpolasi dan regresi polinomial dapat digunakan untuk memperkirakan nilai dengan data-data yang tersedia, hal seperti ini sangat dibutuhkan untuk mengoptimalkan keuntungan atau mengelola risiko yang muncul dalam dunia bisnis.
+
+Diharapkan pembaca dapat memahami proses penyelesaian sistem persamaan linier, teknik interpolasi, teknik regresi, dan metode lainnya. Kami juga berharap kalian dapat memahami proses berpikir kami selama eksplorasi program yang kami buat dan mendapatkan pemahaman lebih dalam mengenai aplikasi matriks dalam dunia nyata. 
+
+\newpage                                                                                                                                          
+\section{\Large Dasar Teori}
+\subsection{Sistem Persamaan Linear}
+Sistem persamaan linear (SPL) adalah sekumpulan persamaan linear dengan sejumlah hingga variabel yang tidak mengandung eksponensial, perkalian atau pembagian dengan dirinya sendiri (linearitas). Bentuk umum dari SPL dengan $m$ persamaan linear dan $n$ variabel adalah
+
+$$
+\left\{
+\begin{aligned}
+a_{11}x_1 + a_{12}x_2 + a_{13}x_3 + \dots + a_{1n}x_n &= b_1 \\
+a_{21}x_1 + a_{22}x_2 + a_{23}x_3 + \dots + a_{2n}x_n &= b_2\\
+\vdots\\
+a_{m1}x_1 + a_{m2}x_2 + a_{m3}x_3 + \dots + a_{mn}x_n &= b_n
+\end{aligned}
+\right.
+$$
+
+SPL dapat ditulis dalam bentuk Ax = b atau bentuk dalam matriks augmented seperti 
+\[
+\underbrace{
+\begin{bmatrix}
+a_{11} & a_{12} & \cdots & a_{1n} \\
+a_{21} & a_{22} & \cdots & a_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{n1} & a_{n2} & \cdots & a_{nn}
+\end{bmatrix}
+}_{A}
+\underbrace{
+\begin{bmatrix}
+x_1 \\ x_2 \\ \vdots \\ x_n
+\end{bmatrix}
+}_{x}
+=
+\underbrace{
+\begin{bmatrix}
+b_1 \\ b_2 \\ \vdots \\ b_n
+\end{bmatrix}
+}_{b}
+\rightarrow 
+\left(
+\begin{array}{cccc|c}
+a_{11} & a_{12} & \cdots & a{1n} & b1\\
+a_{21} & a_{22} & \cdots & a{2n} & b2\\
+\vdots & \vdots & \ddots & \vdots & \vdots \\
+a_{m1} & a_{m2} & \cdots & a{mn} & bm
+\end{array}
+\right)
+\]
+
+Solusi dari sistem persamaan linear mempunyai tiga kemungkinan yaitu :
+\begin{itemize}
+    \item SPL mempunyai solusi tunggal atau unik
+    \item SPL mempunyai solusi tak hingga banyak (biasanya mengandung parametrik)
+    \item SPL tidak mempunyai solusi 
+\end{itemize}
+dapat dilihat pada gambar di bawah ini 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{tigasolusispl.png}
+    \caption{Tiga kemungkinan solusi SPL \footnotesize\href{https://spada.uns.ac.id/pluginfile.php/258664/mod_resource/content/1/SPL.pdf}{link}}
+    \label{fig:tiga-solusi-spl}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{segitigasolusi.png}
+    \caption{Tiga bentuk hasil matriks SPL \footnotesize\href{https://lmsspada.kemdiktisaintek.go.id/pluginfile.php/762850/mod_resource/content/3}{link}}
+    \label{fig:segitigasolusi}
+\end{figure}
+
+\subsection{Eliminasi Gauss dan Gauss-Jordan}
+Sebelum mengenal eliminasi Gauss dan Gauss-Jordan, penting untuk memahami konsep OBE (Operasi Baris Elementer). Operasi ini yang akan menjadi kunci dalam mencari solusi menggunakan metode eliminasi Gauss dan Gauss-Jordan.
+
+Tiga operasi baris elementer pada \emph{matriks augmented} :
+\begin{itemize}
+    \item Mengalikan sebuah baris dengan konstanta tidak nol
+    \item Pertukarkan dua buah baris
+    \item Tambahkan sebuah baris dengan kelipatan baris lainnya
+\end{itemize}
+\leavevmode\indent
+Perbedaan eliminasi \textbf{Gauss} dan \textbf{Gauss-Jordan} (G-J) adalah metode eliminasi Gauss akan berakhir pada matriks eselon baris (\textit{leading one}), sedangkan metode eliminasi Gauss-Jordan akan berakhir pada matriks eselon baris tereduksi.
+\begin{equation*}
+\left|\left( 
+\begin{array}{cccc}
+1 & * & * & * \\
+0 & 1 & * & * \\
+0 & 0 & 1 & * \\
+0 & 0 & 0 & 1 \\
+\end{array}
+\right)
+G
+\left(
+\begin{array}{ccccc}
+1 & * & * & * & * \\
+0 & 1 & * & * & * \\
+0 & 0 & 0 & 1 & * \\
+0 & 0 & 0 & 0 & * \\
+\end{array}
+\right)\right| 
+\&
+\left|\left(
+\begin{array}{cccc}
+1 & 0 & 0 & 0\\
+0 & 1 & 0 & 0\\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1\\
+\end{array}
+\right) G-J
+\left(
+\begin{array}{cccc}
+1 & 0 & * & 0 \\
+0 & 1 & * & 0 \\
+0 & 0 & 0 & 1 \\
+0 & 0 & 0 & 0 \\
+\end{array}
+\right)\right|
+\end{equation*}
+\leavevmode\indent
+Dua matriks di sebelah kiri merupakan hasil dari metode eliminasi Gauss. Metode ini menghasilkan bentuk matriks di mana setiap baris memiliki elemen utama bernilai 1 \textit{leading one} yang terletak sedekat mungkin dengan sisi kiri matriks, serta semua elemen di bawah leading one bernilai 0. 
+
+Dua matriks lainnya merupakan hasil dari metode eliminasi Gauss-Jordan. Metode ini menghasilkan bentuk matriks yang sama yaitu \textit{leading one}, tetapi elemen yang berada di atas elemen utama 1 harus bernilai 0. 
+
+\subsection{Matriks Kofaktor}
+ Matriks kofaktor dari sebuah matriks $A$ adalah matriks yang elemen-elemennya merupakan kofaktor dari setiap elemen $A$. Elemen kofaktor $C_{ij}$ diperoleh dari minor $M_{ij}$ dengan rumus:
+ \[
+C_{ij} = (-1)^{i+j} \times M_{ij}
+\]
+di mana minor $M_{ij}$ adalah determinan matriks yang diperoleh dengan menghapus baris ke-$i$ dan kolom ke-$j$ dari $A$.
+
+\subsection{Matriks Adjoin}
+Matriks adjoin dari sebuah matriks $A$, yang biasa dilambangkan sebagai $adj(A)$, adalah transpose dari matriks kofaktor $C$ matriks $A$. 
+
+Dengan kata lain: $adj(A) = (C)^T$.\\
+\leavevmode\indent Transpose dari sebuah matriks $A$ dilambangkan $A^T$ adalah matriks yang diperoleh dengan menukar baris menjadi kolom (atau kolom menjadi baris) dari matriks asli. Oleh karena itu, elemen $(ij)$ menjadi $(ji)$.\\ 
+$$
+Jika ~A =
+\begin{bmatrix}
+    a_{11} & a_{12}\\
+    a_{21} & a_{22}
+\end{bmatrix}~
+maka ~~A^T =
+\begin{bmatrix}
+    a_{11} & a_{21}\\
+    a_{12} & a_{22}
+\end{bmatrix}
+$$
+Untuk matriks $A$ berukuran 2 $\times$ 2 $\begin{bmatrix} a & b\\ c & d
+\end{bmatrix}$, dapat dicari adjoinnya secara langsung, yaitu $adj(A) = \begin{bmatrix}d & -b \\ -c & a\end{bmatrix}$.
+
+\subsection{Determinan}
+Determinan adalah angka yang berkaitan dengan matriks persegi $(n\times n)$. Determinan dapat menentukan apakah sebuah matriks invertible atau tidak (mempunyai balikan/invers), menentukan kemungkinan solusi dari sebuah matriks (tidak ada solusi, solusi unik, dan solusi banyak).
+Determinan sebuah matriks A dinotasikan $det(A)~atau~|A|$. Ada dua metode untuk menentukan determinan sebuah matriks yang bisa dilihat di bawah ini.
+
+\textbf{a. Metode Kofaktor}\\
+Metode ini cocok untuk matriks yang berukuran kecil. \\
+Untuk matriks $2\times2$ : $\begin{vmatrix}a & b\\c & d\end{vmatrix} = ad-bc$\\
+Untuk matriks $3\times3$ : 
+\[
+\begin{vmatrix}
+a_{11} & a_{12} & a_{13} \\
+a_{21} & a_{22} & a_{23} \\
+a_{31} & a_{32} & a_{33}
+\end{vmatrix}
+= a_{11}C_{11} + a_{12}C_{12} + a_{13}C_{13} ~(untuk~baris~pertama)
+\] 
+
+Metode ini dapat mengambil satu baris penuh atau satu kolom penuh.
+
+\textbf{b. Metode OBE}
+
+Metode ini cocok untuk matriks yang berukuran besar. Di mana kita menggunakan Operasi Baris Elementer (OBE) untuk merubah matriks agar memiliki segitiga bernilai 0 di bawah elemen utama atau di atas elemen utama. 
+\[
+\begin{bmatrix}
+    * & * & *\\
+    0 & * & *\\
+    0 & 0 & * \\
+\end{bmatrix} 
+atau
+\begin{bmatrix}
+    * & 0 & 0\\
+    * & * & 0\\
+    * & * & *
+\end{bmatrix} maka ~det =d_{11}\times d_{22} \times d_{33}
+\]
+Determinan hasil OBE dapat dicari dengan mengalikan semua elemen di diagonal utamanya. 
+
+\subsection{Matriks Invers}
+Matriks invers dari sebuah matriks persegi $A$, dilambangkan $A^{-1}$, adalah matriks yang memenuhi sifat :
+$$ A \cdot A^{-1} = A^{-1} \cdot A = I$$di mana I adalah matriks identitas. \\
+Syarat sebuah matriks memiliki invers : 
+\begin{itemize}
+    \item Matriks $A$ harus persegi $(n\times n)$
+    \item Determinan $A$ tidak boleh nol
+\end{itemize}
+Dua metode sebelumnya dapat digunakan untuk mencari invers suatu matriks.
+
+\textbf{a. Metode Kofaktor / Adjoin}
+\[A^{-1} = \frac{1}{det(A)}\cdot adj(A)\]
+\textbf{b. Metode OBE (Operasi Baris Elementer)}
+\[[A|I] <- OBE -> [I|A^{-1}] \]
+Metode ini akan mentransformasikan matriks $A$ menjadi matriks identitas $I$, lalu yang sebelumnya matriks identitas $I$ akan berubah menjadi matriks invers $A^{-1}$
+
+\subsection{Kaidah Cramer}
+Kaidah Cramer adalah metode menyelesaikan sistem persamaan linear (SPL) persegi $n \times n$ dengan determinan tidak nol ($det(A) \neq 0$ menggunakan determinan.\\
+SPL :
+\[Ax=b, ~A = 
+\begin{bmatrix}
+    a_{11} & \cdots & a_{1n}\\
+    \vdots & \ddots & \vdots\\
+    a_{n1} & \cdots & a_{nn}
+\end{bmatrix}, ~x =
+\begin{bmatrix}
+    x_{1}\\
+    \vdots\\
+    x_{n}
+\end{bmatrix}, ~b =
+\begin{bmatrix}
+    b_{1} \\
+    \vdots\\
+    b_{n}
+\end{bmatrix}
+\]
+Rumus Kaidah Cramer : 
+\[ x_{i} = \frac{det(A_{i})}{det(A)},~i = 1, 2,\dots,n\]
+di mana $A_{i}$ adalah matriks $A$ dengan kolom ke-i diganti vektor b.
+
+\subsection{Interpolasi Polinomial}
+Interpolasi polinomial adalah metode menentukan suatu polinomial $P_{n}(x) = a_{0} + a_{1}x + a_{2}x^2 + \cdots + a_{n}x^n$ berderajat n yang melalui $n + 1$ titik data $(x_{0}, y_{0}),(x_{1}, y_{1}), \dots,(x_{n}, y_{n})$. Koefisien $a_{0}, \dots, a_{n}$ yang akan dicari dengan menyusun sistem persamaan linear. 
+
+\[
+\left\{
+\begin{aligned}
+   a_{0} + a_{1}x_{0} + a_{2}x_{0}^2 + \cdots + a_{n}x_{0}^n &=y_{0}\\
+   a_{0} + a_{1}x_{1} + a_{2}x_{1}^2 + \cdots + a_{n}x_{1}^n &=y_{1}\\
+   \vdots\\
+    a_{0} + a_{1}x_{n} + a_{2}x_{n}^2 + \cdots + a_{n}x_{n}^n &=y_{n}\\
+\end{aligned}
+\right.
+\]
+Atau dalam notasi matriks :
+\[
+\begin{bmatrix}
+    1 & x_{0} & x_{0}^2 & \dots & x_{0}^n\\
+    1 & x_{1} & x_{1}^2 & \dots & x_{1}^n\\
+    \vdots & \vdots & \vdots & \ddots & \vdots \\
+    1 & x_{n} & x_{n}^2 & \dots & x_{n}^n\\
+\end{bmatrix}
+\begin{bmatrix}
+    a_{0}\\
+    a_{1}\\
+    \vdots\\
+    a_{n}
+\end{bmatrix}
+=
+\begin{bmatrix}
+    y_{0}\\
+    y_{1}\\
+    \vdots\\
+    y_{n}\\
+\end{bmatrix}
+\] 
+koefisien $a_{i}$ dapat diselesaikan dengan metode eliminasi Gauss.
+
+\subsection{Interpolasi Splina Bézier Kubik}
+Kurva Bézier kubik didefinisikan oleh empat titik kontrol $P_{0}, ~P_{1},~ P_{2}, ~P_{3}.$ $P_{0}$ adalah titik awal kurva dan $P_{3}$ adalah titik akhir kurva, sedangkan titik lainnya merupakan titik kontrol yang menentukan arah dan kelengkungan sebuah kurva. \\
+Kurva Bézier kubik dapat ditulis dengan :
+\[B(t) = (1-t)^3P_{0} +3t(1-t)^2P_{1} + 3t^2(1-t)P_{2}+t^3P_{3},~~0 \le t \le 1\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{bezier.png}
+    \caption{Kurva bézier kubik. \footnotesize
+    \href{https://www.researchgate.net/figure/Schematic-representation-of-the-composite-cubic-Bezier-curve-B-0-5-M-for-M-R_fig1_329594269}{sumber}}
+    \label{bezierkubik}
+\end{figure}
+Untuk interpolasi, diberikan titik-titik $S_{0},~S_{1},\dots, ~S_{n}$. Agar kurva halus, kita perlu memilih titik-titik kontrol $B_{0}, ~B_{1}, \dots,B_{n}$ yang sesuai agar melewati titik-titik $S$.\\
+Sistem persamaan linear untuk mencari titik-titik kontrol :
+$$
+\left\{
+\begin{aligned}
+4b_{1} + b_{2} &= 6s_{1} - s_{0}\\
+b_{1} + 4b_{2} + b_{3} &= 6s_{2}\\
+b_{2} + 4b_{3} + b_{4} &= 6s_{3}\\
+\cdots\\
+b_{n-2} + 4b_{n-1} &= 6s_{n-1} - s_{n}\\
+\end{aligned}
+\right.
+$$
+dengan $b_{k}$ dan $s_{k}$ adalah vektor posisi dari titik-titik kontrol $B_{k}$ dan titik-titik interpolasi $S_{k}$, atau dapat dinyatakan dalam bentuk perkalian matriks,
+\[
+\begin{bmatrix}
+4 & 1 & 0 & \cdots & 0 \\
+1 & 4 & 1 & \cdots & 0 \\
+0 & 1 & 4 & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & 0 & 1 & 4 \\
+\end{bmatrix}
+\begin{bmatrix}
+    b_{1} \\
+    b_{2} \\
+    b_{3} \\
+    \vdots \\
+    b_{n-1}
+\end{bmatrix}
+=
+\begin{bmatrix}
+    6s_{1} - s_{0}\\
+    6s_{2} \\
+    6s_{3} \\
+    \vdots \\
+    6s_{n-1} - s_{n}
+\end{bmatrix}
+\]
+Persamaan sistem linear dan matriks di atas dapat dipisahkan menjadi dua komponen $x$ dan $y$.
+
+\subsection{Regresi Polinomial Berganda}
+
+Regresi polinomial berganda merupakan perluasan dari regresi linier berganda, di mana hubungan antara variabel dependen $y$ dan variabel-variabel independen $x_1, x_2, \ldots, x_k$ dimodelkan menggunakan fungsi polinomial berderajat $d$. Model umum regresi polinomial berganda dapat ditulis sebagai
+\[
+y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k + \beta_{k+1}x_1^2 + \beta_{k+2}x_1x_2 + \cdots + \varepsilon,
+\]
+dengan $\varepsilon$ adalah galat pengukuran.
+
+Jika terdapat $m$ titik data, maka sistem persamaan regresi dapat ditulis dalam bentuk matriks sebagai berikut:
+\[
+Y = X\beta + \varepsilon,
+\]
+dengan:
+\[
+Y =
+\begin{bmatrix}
+y_1 \\ y_2 \\ \vdots \\ y_m
+\end{bmatrix},
+\quad
+X =
+\begin{bmatrix}
+1 & x_{11} & x_{12} & \cdots & x_{1p} \\
+1 & x_{21} & x_{22} & \cdots & x_{2p} \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+1 & x_{m1} & x_{m2} & \cdots & x_{mp}
+\end{bmatrix},
+\quad
+\beta =
+\begin{bmatrix}
+\beta_0 \\ \beta_1 \\ \vdots \\ \beta_p
+\end{bmatrix}.
+\]
+
+Koefisien estimasi $\hat{\beta}$ diperoleh dengan metode kuadrat terkecil (least squares) menggunakan persamaan normal:
+
+\[
+\hat{\beta} = (X^T X)^{-1} X^T Y.
+\]
+
+Pendekatan ini memungkinkan model menangkap hubungan nonlinier antara variabel-variabel dengan memperlakukan kombinasi polinomial (seperti $x_1^2$, $x_1x_2$, dll.) sebagai variabel independen tambahan.
+
+\newpage
+\section{\Large Implementasi}
+\subsection{Struktur Folder}
+Struktur folder program disusun secara modular sebagai berikut :
+\begin{verbatim}
+algeo1-tba/
+|__ .github/
+|__ .vscode/
+|__ bin/
+|__ docs/ 
+|   |__ Laporan Tugas Besar 1 TBA.pdf
+|__ src/
+|   |__ main/
+|       |__ java/
+|       |    |__ algeo/
+|       |       |__ modules/
+|       |       |   |__ matrix/
+|       |       |   |   |__ DeterminanSolver.java
+|       |       |   |   |__ InterpolasiSolver.java
+|       |       |   |   |__ InverseSolver.java
+|       |       |   |   |__ Matrix.java
+|       |       |   |   |__ RegresiSolver.java
+|       |       |   |   |__ SPLSolver.java
+|       |       |   |__ Input.java
+|       |       |__ App.java
+|       |__ resources/
+|           |__ ui/
+|               |__Determinan.fxml
+|               |__Interpolasi.fxml       
+|               |__Inverse.fxml
+|               |__Menu.fxml
+|               |__SaveForm.fxml
+|               |__Spl.fxml
+|__ target/
+|__ test/
+\end{verbatim}
+
+\subsection{Struktur Program}
+Program ini terdiri dari beberapa komponen utama:
+\begin{itemize}
+    \item Package \texttt{algeo}: Mengandung file App.java yang merupakan implementasi program utama dan folder modules.
+    \item Package \texttt{modules}: Mengandung file Input.java yang merupakan implementasi dari metode-metode input dan folder matrix.
+    \item Package \texttt{matrix}: Mengandung file-file java yang merupakan implementasi dari kelas dasar Matrix dan kelas solver seperti SPL, determinan, invers, interpolasi, dan regresi.
+\end{itemize}
+
+\subsection{Kelas-Kelas Penting}
+
+\subsubsection{Kelas Matrix}
+Kelas ini merupakan kelas dasar yang menyimpan data matriks dan menyediakan operasi-operasi dasar matriks.
+\begin{lstlisting}
+public class Matrix {
+    // Attribute
+    private int baris;
+    private int kolom;
+    private double[][] data;
+
+    // Constructor, Selector, Setter
+    // Operasi dasar untuk matrix
+}
+\end{lstlisting}
+
+\subsubsection{Kelas SPLSolver}
+Kelas ini mengandung metode-metode untuk mencari solusi SPL, seperti eliminasi Gauss, eliminasi Gauss-Jordan, kaidah Kramer, dan matriks balikan.
+\begin{lstlisting}
+public class SPLSolver {
+
+    public static String eliminasiGauss(Matrix augmented, StringBuilder saveData) {
+        // INPUT: Matrix dan StringBuilder (string modifier)
+        // OUTPUT: Solusi dari SPL (bertipe data string)
+        // CARA KERJA: Menerapkan operasi OBE sampai terbentuk matriks
+        // eselon baris, setelah itu mencari solusi SPLnya
+    }
+
+    public static String eliminasiGaussJordan(Matrix augmented, StringBuilder saveData) {
+        // INPUT: Matrix dan StringBuilder (string modifier)
+        // OUTPUT: Solusi dari SPL (bertipe data string)
+        // CARA KERJA: Menerapkan operasi OBE sampai terbentuk
+        // matriks eselon baris tereduksi, setelah itu mencari
+        // solusi SPLnya
+    }
+
+    public static String kaidahCramer(Matrix augmented, boolean useKofaktor, StringBuilder saveData) {
+        // INPUT: Matrix, useKofaktor (metode determinan yang
+        // digunakan), dan StringBuilder (string modifier)
+        // OUTPUT: Solusi dari SPL (bertipe data string)
+        // CARA KERJA: Mencari solusi SPL melalui persamaan 
+        // x = det(An)/det(A)
+    }
+
+
+    public static void metodeMatriksBalikan(Matrix M, boolean useAugment, StringBuilder saveData) {
+        // INPUT: Matrix, useAugment (metode invers yang 
+        // digunakan), dan StringBuilder (string modifier)
+        // OUTPUT: Solusi dari SPL (bertipe data string)
+        // CARA KERJA: Mencari solusi SPL melalui persamaan 
+        // x = b*invers(A)
+    }
+
+    // Fungsi bantu
+\end{lstlisting}
+
+\subsubsection{Kelas DeterminanSolver}
+Kelas ini mengandung metode-metode untuk mencari determinan dari matriks, seperti ekspansi kofaktor dan reduksi baris(OBE).
+\begin{lstlisting}
+public class DeterminanSolver {
+
+    public static double ekspansiKofaktor(Matrix matrix) {
+        // INPUT: Matrix
+        // OUTPUT: Nilai determinan matriks (bertipe data double)
+        // CARA KERJA: Menjadikan baris pertama matriks sebagai acuan dan
+        // mencari nilai kofaktornya secara rekursif, kemudian menjumlahkan 
+        // setiap elemen dari baris acuan dengan kofaktornya
+    }
+
+    public static double reduksiBaris(Matrix matrix) {
+        // INPUT: Matrix
+        // OUTPUT: Nilai determinan matriks (bertipe data double)
+        // CARA KERJA: Menerapkan OBE sampai terbentuk matriks 
+        // segitiga atas, kemudian mengalikan elemen pada diagonalnya
+    }
+    
+    // Fungsi bantu
+\end{lstlisting}
+
+\subsubsection{Kelas InverseSolver}
+Kelas ini mengandung metode-metode untuk mencari invers dari matriks, seperti augment dan adjoin.
+\begin{lstlisting}
+public class InverseSolver {
+
+    public static Matrix inverseMetodeAugment(Matrix M) {
+        // INPUT: Matrix
+        // OUTPUT: Nilai invers matriks (bertipe Matrix)
+        // CARA KERJA: Menerapkan OBE sehingga diperoleh 
+        // persamaan matriks [A|I] = [I|A'], dengan A' adalah
+        // matriks invers
+    }
+
+    public static Matrix inverseMetodeAdjoin(Matrix M) {
+        // INPUT: Matrix
+        // OUTPUT: Nilai invers matriks (bertipe Matrix)
+        // CARA KERJA: Mencari nilai determinan dari matriks dan
+        // membuat transpose dari matriks kofaktornya,
+        // invers matriks diperoleh dengan mengalikan keduanya
+    }
+    
+    // Fungsi bantu
+\end{lstlisting}
+
+\subsubsection{Kelas InterpolasiSolver}
+Kelas ini mengandung dua metode interpolasi, yaitu interpolasi polinomial untuk mencari persamaan polinomial yang melalui setiap titik dan interpolasi Splina Bezier Kubik untuk menghubungkan serangkaian titik menggunakan segmen-segmen kurva polinomial kubik yang disambung secara mulus.
+\begin{lstlisting}
+public class InterpolasiSolver {
+
+    public double[] interpolasiPolinom(StringBuilder saveData) {
+        // INPUT: StringBuilder (string modifier)
+        // OUTPUT: Nilai-nilai koefisien polinomial
+        // (list of double) yang dikemas dalam bentuk persamaan
+        // polinomial
+        // CARA KERJA: Menerapkan metode eliminasi Gauss untuk
+        // memperoleh nilai koefisien polinomial, kemudian
+        // dikemas dalam bentuk persamaan polinomial dengan
+        // derajat n-1 banyak data
+    }
+
+    public static String evaluasiPolinom(double[] koefisien, double x){
+        // INPUT: Koefisien (dari persamaan interpolasi) dan 
+        // x (titik yang ingin dievaluasi)
+        // OUTPUT: String (y dari titik yang dievaluasi)
+        // CARA KERJA: Menghitung y dari persamaan interpolasi
+        // dengan mensubstitusikan x input
+    }
+
+    public String interpolasiSplinaBezierKubik(double[][] points, StringBuilder saveData) {
+        // INPUT: titik (list of list of double)
+        // OUTPUT: Membentuk n-1 persamaan segmen, dengan n 
+        // adalah banyak titik
+        // CARA KERJA: Menerapkan eliminasi maju dan subtitusi 
+        // balik ke matrix splina untuk memperoleh nilai nilai 
+        // turunan (D_i), kemudian nilai itu dapat digunakan 
+        // untuk menentukan titik control dan dikemas dalam 
+        // bentuk persamaan segmen
+    }
+
+    public static String evaluasiSplinaBezier(double xEval) {
+        // INPUT: xEval (titik yang ingin dievaluasi)
+        // OUTPUT: String (y dari titik yang dievaluasi)
+        // CARA KERJA: Menghitung y dengan mensubstitusikan x 
+        // input ke dalam persamaan interpolasi dari segmen 
+        // yang sesuai untuk x
+    }
+    
+    // Fungsi bantu
+\end{lstlisting}
+
+\subsubsection{Kelas RegresiSolver}
+Kelas ini mengandung metode untuk mencari persamaan regresi dengan derajat regresi yang memungkinkan dari suatu data.
+\begin{lstlisting}
+public class RegresiSolver {
+
+    public static RegressionResult regresiPolinomialBerganda(Matrix M, int derajat) {
+        // INPUT: Matrix dan derajat (derajat regresi)
+        // OUTPUT: RegressionResult (Matrix, list of list of 
+        // integer, string)
+        // Matrix dan list of list of integer untuk evaluasi 
+        // model dan string berupa persamaan regresi
+        // CARA KERJA: Memastikan derajat regresi valid 
+        // (p <= n), lalu menyusun kombinasi dari seluruh suku 
+        // (sebanyak p) pada persamaan polinomial dalam bentuk 
+        // matriks (X). Kemudian, mencari seluruh nilai 
+        // koefisien (Res) pada persamaan polinomial 
+        // melalui persamaan
+        // Res = (Transpose(X) X)^-1 (Transpose(X) Y)
+        // dan menyusunnya dalam bentuk persamaan
+    }
+
+    public static void evaluasiModel(Matrix beta, List<int[]> resepSuku, int jumlahVariabel, Scanner sc) {
+        // INPUT: Matrix, resepSuku, jumlahVariabel, Scanner 
+        // (menerima input)
+        // di dalam prosedur juga akan menerima input seluruh 
+        // nilai variabel independen dan variabel dependen 
+        // dari satu baris data
+        // OUTPUT: Prediksi nilai variabel dependen dan sisaan
+        // CARA KERJA: Mensubstitusikan seluruh nilai variabel 
+        // independen ke dalam persamaan regresi untuk 
+        // mendapatkan nilai prediksi variabel dependen. 
+        // Kemudian, menghitung sisaan (y asli - y prediksi)
+    }
+    
+    // Fungsi bantu
+\end{lstlisting}
+
+\subsubsection{Kelas Input}
+Kelas ini mengandung metode-metode input secara manual untuk setiap kelas solver.
+\begin{lstlisting}
+public class Input{
+
+    public static Matrix inputSPL(Scanner sc, StringBuilder saveData) {
+        // INPUT: Scanner, StringBuilder
+        // OUTPUT: Matrix
+        // CARA KERJA: Pengguna memilih metode input yang 
+        // diinginkan (1: Manual, 2: File)
+    }
+
+    public static Matrix inputInverseDeterminan(Scanner sc, StringBuilder saveData) {
+        // INPUT: Scanner, StringBuilder
+        // OUTPUT: Matrix
+        // CARA KERJA: Pengguna memilih metode input yang 
+        // diinginkan (1: Manual, 2: File)
+    }
+
+    public static Matrix inputInterpolasi(Scanner sc, double[] range, StringBuilder saveData) {
+        // INPUT: Scanner, range, StringBuilder
+        // OUTPUT: Matrix
+        // CARA KERJA: Pengguna memilih metode input yang 
+        // diinginkan (1: Manual, 2: File)
+    }
+
+    public static double[][] inputTitikSplina(Scanner sc, StringBuilder saveData) {
+        // INPUT: Scanner, range, StringBuilder
+        // OUTPUT: Matrix
+        // CARA KERJA: Pengguna memilih metode input yang 
+        // diinginkan (1: Manual, 2: File)
+    }
+
+    public static RegressionInput inputRegresiPolinomialBerganda(Scanner sc, StringBuilder saveData) {
+        // INPUT: Scanner, range, StringBuilder
+        // OUTPUT: Matrix
+        // CARA KERJA: Pengguna memilih metode input yang 
+        // diinginkan (1: Manual, 2: File)
+    }
+
+    // Implementasi metode input manual dan input file dari 
+    // setiap input di atas
+    // Fungsi bantu
+}
+\end{lstlisting}
+
+\subsubsection{Kelas App}
+Kelas ini mengandung main sebagai program utama yang merupakan apliksasi dari seluruh kelas yang sudah diimplementasikan, serta mengandung implementasi GUI.
+\begin{lstlisting}
+public class App {
+    public static void main(String[] args) {
+        // Aplikasi dari kelas yang sudah diimplementasikan
+        // Cara kerja akan dijelaskan pada bagian alur kerja 
+        // program
+    }
+
+    // Implementasi GUI
+}
+\end{lstlisting}
+
+\subsection{Alur Kerja Program}
+\subsubsection{Penggunaan via CLI}
+\begin{enumerate}
+
+    \item Menjalankan program di terminal dan memilih modul yang ingin dijalankan
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/CLI1.png}
+        \caption{Menu Utama\footnotesize1. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Memilih metode penyelesaian
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/CLI2.png}
+        \caption{Menu Metode Penyelesaian\footnotesize2. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Memilih metode input dan melakukan input sesuai dengan format yang telah ditentukan
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/CLI3.png}
+        \includegraphics[width=0.8\linewidth]{images/CLI4.png}
+        \caption{Menu Metode Input\footnotesize3. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Menyimpan output sebagai file
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\linewidth]{images/CLI6.png}
+        \includegraphics[width=0.8\linewidth]{images/CLI5.png}
+        \caption{Menyimpan File\footnotesize4. Dokumentasi Pribadi}
+    \end{figure}
+
+    
+\end{enumerate}
+
+\subsubsection{Penggunaan via GUI}
+\begin{enumerate}
+
+    \item Menjalankan program di terminal dan memilih modul yang ingin dijalankan
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/GUI1.png}
+        \caption{Menu Utama\footnotesize1. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Melakukan input (manual atau file) dan memilih metode penyelesaian
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/GUI2.png}
+        \includegraphics[width=0.6\linewidth]{images/GUI3.png}
+        \caption{Menu Modul Penyelesaian\footnotesize2. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Penyelesaian oleh program
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/GUI4.png}
+        \caption{Menu Modul Penyelesaian\footnotesize3. Dokumentasi Pribadi}
+    \end{figure}
+
+    \item Menyimpan sebagai file
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.6\linewidth]{images/GUI5.png}
+        \caption{Menyimpan File\footnotesize4. Dokumentasi Pribadi}
+    \end{figure}
+
+    
+\end{enumerate}
+
+
+\section{\Large Eksprerimen}
+\subsection{Determinan Matriks}
+\subsubsection{Kasus Uji 1}
+\[
+\begin{bmatrix}
+5 & 7 & 9 & 11\\
+10 & 14 & 18 & 22\\
+15 & 21 & 27 & 33\\
+20 & 28 & 36 & 44
+\end{bmatrix}
+\]
+
+\textbf{\large Metode Ekspansi Kofaktor}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.57\linewidth]{uji1.1.1.png}
+    \includegraphics[width=0.35\linewidth]{uji1.1.2.png}
+    \caption{Ekspansi Kofaktor\footnotesize1. Dokumentasi Pribadi}
+    \label{Det1.1.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.63\linewidth]{uji1.1.6.png}
+    \caption{Ekspansi Kofaktor\footnotesize2. Dokumentasi Pribadi}
+    \label{Det1.1.3}
+\end{figure}
+Pada kasus uji 1, baris 2, 3, dan 4 merupakan kelipatan dari baris 1. Masuk akal jika determinan yang dihasilkan bernilai 0. Dikarenakan determinan dicari dengan $det(A)=5M_{11}-7M_{12}+9M_{13} -11M_{14}$. Tetapi minor-minornya tetap mengandung kelipatan satu sama lain, oleh karena itu determinan yang dihasilkan tetap 0. Jadi nanti operasinya menjadi $det(A)=5(0)-7(0)+9(0)-11(0)=0$.\\
+\textbf{Metode Reduksi Baris / OBE}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{uji1.2.1.png}
+    \caption{Reduksi Baris\footnotesize1. Dokumentasi Pribadi}
+    \label{Det1.2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{uji1.2.2.png}
+    \caption{Reduksi Baris\footnotesize2. Dokumentasi Pribadi}
+    \label{Det1.2.2}
+\end{figure}
+Determinan dengan metode reduksi baris/OBE melakukan eliminasi Gauss hingga mendapatkan garis segitiga 0 di bawah elemen diagonal utama. Tetapi baris 2, 3, dan 4 merupakan kelipatan baris ke-1 maka ketika melakukan OBE pada masing-masing baris, akibatnya semua elemen pada baris tersebut bernilai 0. $det(A)=a_{11}\times a_{22} \times a_{33} \times a_{44}$, maka ketika dimasukkan elemen-elemennya, $det(A)=20 \times 0 \times 0 \times 0 = 0$.
+\subsubsection{Kasus Uji 2}
+\[
+\begin{bmatrix}
+1 & \frac{1}{2} & \frac{1}{3} & \frac{1}{4} \\
+\frac{1}{2} & \frac{1}{3} & \frac{1}{4} & \frac{1}{5}\\
+\frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6}\\
+\frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7}
+\end{bmatrix}
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.54\linewidth]{uji2.1.1.png}
+    \caption{Ekspansi Kofaktor\footnotesize1. Dokumentasi Pribadi}
+    \label{Det2.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{uji2.1.4.png}
+    \caption{Ekspansi Kofaktor\footnotesize2. Dokumentasi Pribadi}
+    \label{Det2.1.2}
+\end{figure}
+Untuk kasus uji 2, terdapat sebuah matriks dengan elemen-elemen yang berupa pecahan. Pada program yang kami buat, kami membatasi nilai desimal hanya sebatas 3 angka di belakang koma. Misalkan A sebagai matriks yang merepresentasikannya, maka program mencari $det(A) = 1 (det(M_{11})) - 0.5(det(M_{12}))+0.333(det(M_{13}))-0.25(det(M_{14}))$. Di mana $det(M_{11}) = 0.333(det(M_{11,12}))-0.25(det(M_{11,12}))+0.2(det(M_{13}))$. 
+Pada operasi determinan yang pertama, yaitu $C_{11,11}$ didapatkan hasil 0 karena $0.333 \times 0.001 (det M_{11})= 0.000333$ yang jika dibulatkan menjadi $0$. Seiring berjalannya program, banyak numerik yang dibulatkan hingga bernilai $0$ mengakibatkan akurasi numerik menurun. Akibatnya, karena nilai yang dihasilkan terlalu kecil maka bernilai 0.
+
+\textbf{Metode Reduksi Baris/OBE}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{uji2.2.1.png}
+    \caption{Reduksi Baris\footnotesize1. Dokumentasi Pribadi}
+    \label{Det2.2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{uji2.2.2.png}
+    \caption{Reduksi Baris\footnotesize2. Dokumentasi Pribadi}
+    \label{Det2.2.2}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{uji2.2.3.png}
+    \caption{Reduksi Baris\footnotesize3. Dokumentasi Pribadi}
+    \label{Det2.2.3}
+\end{figure}
+
+Reduksi baris dilakukan hingga mendapatkan segitiga bernilai 0 di bawah elemen diagonal utama, dikarenakan pivot bernilai $1$ maka cukup mudah untuk membuat nilai-nilai dibawahnya bernilai $0$. Misalkan $A$ sebagai matriks representasinya. Lalu operasi selanjutnya dilakukan oleh elemen $a_{22}$ hingga bawahnya bernilai 0, dan seterusnya sampai terbentuk segitiga bernilai 0. 
+Pada hasil operasi terakhir didapatkan matriks : 
+\[
+\begin{bmatrix}
+    1 & 0.5 & 0.333 & 0.25\\
+    0 & 0.083 & 0.089 & 0.083\\
+    0 & 0 & -0.006 & -0.008\\
+    0 & 0 & 0 & 0\\
+\end{bmatrix}
+\]
+maka $det(A) = a_{11} \times a_{22} \times a_{33} \times a_{44}$. Didapatkan $det(A)=1 \times 0.083 \times -0.006 \times 0 = 0$. Pembulatan mengakibatkan angka yang kecil dibulatkan ke 0 sehingga masuk akal hasil yang didapatkan bernilai 0.
+
+\subsection{Invers Matriks}
+\subsubsection{Kasus Uji 1}
+\[
+\begin{bmatrix}
+    5 & 2 & -3 & 4\\
+    7 & 7 & 8 & -9\\
+    12 & 13 & 2 & 14\\
+    17 & 18 & 19 & 4
+\end{bmatrix}
+\]
+
+\textbf{Metode Augment}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv1.1.1.png}
+    \caption{Metode Augment\footnotesize1. Dokumentasi Pribadi}
+    \label{inv1.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv1.1.2.png}
+    \caption{Metode Augment\footnotesize2. Dokumentasi Pribadi}
+    \label{inv1.1.2}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv1.1.3.png}
+    \caption{Metode Augment\footnotesize3. Dokumentasi Pribadi}
+    \label{inv1.1.3}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv1.1.4.png}
+    \caption{Metode Augment\footnotesize4. Dokumentasi Pribadi}
+    \label{inv1.1.4}
+\end{figure}
+Pada kasus ini, program menghitung invers matriks $A$ menggunakan metode Augment yaitu melakukan OBE dari $[A|I]\rightarrow[I|A^{-1}]$. Pertama, dilakukan dengan menukar baris pertama (R1) dengan baris keempat (R4) untuk menentukan pivot yang paling besar lalu dibagi dengan dirinya sendiri agar menjadi $a_{11}=1$ yang akan digunakan untuk mengeliminasi semua elemen di bawahnya. Langkah berikutnya, menukar R2 dengan R4 agar pivot $a_{22}$ bernilai paling besar dalam mutlak yaitu $-3.294$. Kemudian lakukan operasi seperti sebelumnya agar bernilai $0$ pada elemen di bawah dan di atasnya. Operasi ini dilakukan berulang-ulang hingga mendapatkan matriks identitas di bagian kiri, lalu matriks invers didapat dengan melihat bagian kanan matriks.
+\[\left[
+\begin{array}{cccc|cccc}
+1 & 0 & 0 & 0 & 0.314 & -0.041 & -0.139 & 0.081\\
+0 & 1 & 0 & 0 & -0.303 & 0.162 & 0.231 & -0.14\\
+0 & 0 & 1 & 0 & 0.004 & -0.095 & -0.092 & 0.103\\
+0 & 0 & 0 & 1 & 0.012 & -0.102 & -0.01 & 0.046
+\end{array}
+\right],\space A^{-1}=
+\begin{bmatrix}
+0.314 & -0.041 & -0.139 & 0.081\\
+-0.303 & 0.162 & 0.231 & -0.14\\
+0.004 & -0.095 & -0.092 & 0.103\\
+0.012 & -0.102 & -0.01 & 0.046
+\end{bmatrix}
+\]
+
+\textbf{Metode Adjoint}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\linewidth]{inv1.2.1.png}
+    \includegraphics[width=0.45\linewidth]{inv1.2.2.png}
+    \caption{Metode Adjoint\footnotesize1. Dokumentasi Pribadi}
+    \label{inv1.2.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{inv1.2.5.png}
+    \caption{Metode Adjoint\footnotesize2. Dokumentasi Pribadi}
+    \label{inv1.2.2}
+\end{figure}
+Pada metode ini, matriks invers didapatkan dengan $A^{-1}=\frac{1}{det(A)}\times adj(A)$, dimana adj adalah \textit{adjoint}. Hal yang harus kita lakukan adalah mengubah matriks $A$ menjadi matriks kofaktor, di mana semua elemennya menjadi kofaktor $C_{ij}$. 
+Kita mendapatkan matriks kofaktor $C$ :
+\[C =
+\begin{bmatrix}
+-2105 & 2032  & -25 & -79\\
+272 & -1084 & 640 & 682\\
+932 & -1546 & 616 & 70\\
+-545 & 940 & -691 & -307
+\end{bmatrix} ~ \& ~ adj(A)=C^T=
+\begin{bmatrix}
+-2105 & 272 & 932 & -545\\
+2032 & -1084 & -1546 & 940\\
+-25 & 640 & 616 & -691\\
+-79 & 682 & 70 & -307
+\end{bmatrix}
+\]
+
+\[
+A^{-1}= \frac{1}{-6702}\times
+\begin{bmatrix}
+-2105 & 272 & 932 & -545\\
+2032 & -1084 & -1546 & 940\\
+-25 & 640 & 616 & -691\\
+-79 & 682 & 70 & -307
+\end{bmatrix} =
+\begin{bmatrix}
+0.314 & -0.041 & -0.139 & 0.081\\
+-0.303 & 0.162 & 0.231 & -0.140\\
+0.004 & -0.095 & -0.092 & 0.103\\
+0.012 & -0.102 & -0.010 & 0.046
+\end{bmatrix}
+\]
+Dari analisis kami, maka hasil program sudah benar.
+\subsubsection{Kasus Uji 2}
+\[
+\begin{bmatrix}
+5 & 7 & 9 & 11 & 13 & 15\\
+10 & 14 & 18 & 22 & 26 & 30\\
+15 & 21 & 27 & 33 & 39 & 45\\
+20 & 28 & 36 & 44 & 52 & 60\\
+25 & 35 & 45 & 55 & 65 & 75\\
+30 & 42 & 54 & 66 & 78 & 90\\
+\end{bmatrix}
+\]
+\textbf{Metode Augment}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{inv2.1.1.png}
+    \caption{Metode Augment\footnotesize1. Dokumentasi Pribadi}
+    \label{inv2.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{inv2.1.2.png}
+    \caption{Metode Augment\footnotesize2. Dokumentasi Pribadi}
+    \label{inv2.1.2}
+\end{figure}
+Untuk kasus ini cukup simpel. Dikarenakan baris selain baris ke-1 (R1) merupakan kelipatan dari baris 1 maka matriks bersifat tidak bebas (\textit{dependent}). Sehingga saat menggunakan metode OBE, baris selain pertama bernilai 0, yang berarti matriks tidak punya determinan dan tidak punya invers.
+\textbf{Metode Adjoint}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{inv2.2.1.png}
+    \caption{Metode Adjoint. \footnotesize Dokumentasi Pribadi}
+    \label{Inv2.2.1}
+\end{figure}
+Metode adjoint tidak bisa dieksekusi karena determinan dari matriks tersebut adalah 0. Oleh karena itu, tidak perlu melanjutkan perhitungan, dan sudah pasti matriks tidak memiliki invers.
+
+\subsection{Sistem Persamaan Linear Ax=b}
+
+\subsubsection{Kasus Uji 1}
+\[
+A= 
+\begin{bmatrix}
+1 & 1 & -1  & -1\\
+2 & 5 & -7 & -5\\
+2 & -1 & 1 & 3\\
+5 & 2 & -4 & 2
+\end{bmatrix}
+,~b=
+\begin{bmatrix}
+1 \\
+-2 \\
+4 \\
+6
+\end{bmatrix}
+\]
+Pada kasus ini matriks A dan b dipisah, maka kita harus memasukkan input menjadi matriks augmented $[A|b]$ pada program kita.
+\[
+\left(
+\begin{array}{cccc|c}
+1 & 1 & -1 & -1 & 1\\
+2 & 5 & -7 & -5 & -2 \\
+2 & -1 & 1 & 3 & 4 \\
+5 & 2 & -4 & 2 & 6 \\
+\end{array}
+\right)
+\]
+\textbf{Metode Eliminasi Gauss}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx1.1.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx1.1.2.png}
+    \caption{Elimasi Gauss\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx1.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx1.1.3.png}
+    \caption{Elimasi Gauss\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx1.1.2}
+\end{figure}
+Dengan menerapkan eliminasi Gauss pada sistem persamaan di atas, didapatkan hasil matriks A. A mengandung baris yang nilainya semua nol kecuali elemen pada kolom terakhir yaitu pada baris 4 ($R_{4}=(0, ~0, ~0, ~0, ~-0.5)$). Hal tersebut mengindikasikan sistem persamaan linear ini tidak mempunyai solusi.
+Tidak ada solusi yang memenuhi $0x_1+0x_2+0x_3+0x_4=-0.5$
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx1.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx1.2.2.png}
+    \caption{Gauss Jordan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx1.2.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx1.2.3.png}\\
+    \includegraphics[width=0.47\linewidth]{SPLAx1.2.4.png}
+    \caption{Gauss Jordan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx1.2.2}
+\end{figure}
+Eliminasi Gauss-Jordan yang diterapkan pada sistem persamaan linear di atas kurang lebih sama dengan metode Gauss sebelumnya. Perbedaan dapat ditemukan pada bentuk hasil akhir matriks karena hasil akhirnya berupa matriks eselon baris tereduksi. Namun, baris terakhir ($R4$) elemennya bernilai nol kecuali elemen terakhir ($b$). Sehingga tidak ditemukan solusi untuk sistem persamaan linear di atas. 
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\linewidth]{SPLAx1.3.1.png}
+    \includegraphics[width=0.4\linewidth]{SPLAx1.3.2.png}
+    \caption{Metode Cramer\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx1.3.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx1.3.5.png}\\
+    \includegraphics[width=0.47\linewidth]{SPLAx1.3.6.png}
+    \caption{Metode Cramer\footnotesize3. Dokumentasi Pribadi}
+    \label{SPLAx1.3.3}
+\end{figure}
+
+Berdasarkan hasil penerapan program pada matriks tersebut, proses perhitungan determinan dilakukan secara bertahap menggunakan ekspansi kofaktor mulai dari baris pertama. Pada setiap tahap, nilai determinan diperbarui sesuai dengan perkalian elemen dengan determinan minornya. Setelah proses selesai, didapat hasil determinan utamanya bernilai 0. Hal tersebut menunjukkan tidak adanya solusi pada sistem persamaan linear tersebut. 
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx1.4.1.png}
+    \caption{Matriks Balikan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx1.4.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx1.4.2.png}
+    \caption{Matriks Balikan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx1.4.2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx1.4.4.png}
+    \caption{Matriks Balikan\footnotesize3. Dokumentasi Pribadi}
+    \label{SPLAx1.4.3}
+\end{figure}
+Pada metode matriks balikan, diperlukan determinan untuk mencari inversnya. Misalkan A adalah matriks representasi dari sistem persamaan linear tersebut. Solusi $x$ dicari dengan $A.A^{-1}x=b.A^{-1}$ atau  $A^{-1}.Ax=A^{-1}.b$. Pada akhirnya kita dapatkan solusi $x = A^{-1}.b$ atau $x=b.A^{-1}$. Program mencari determinan A dengan metode augment, sehingga kita menggunakan OBE sampai memperoleh $[I|A^{-1}]$. Namun, matriks $I$ tidak pernah ditemukan pada OBE yang diterapkan pada matriks A. Baris terakhir (R4) seharusnya memiliki nilai 1 pada kolom ke-empat (C4), tetapi hasil OBE yang didapatkan menunjukkan baris bernilai nol untuk R4. Oleh karena itu, matriks A tidak punya determinan, alhasil tidak dapat menyelesaikan sistem persamaan linear dengan metode matriks balikan. 
+
+\subsubsection{Kasus Uji 2}
+\[
+A= 
+\begin{bmatrix}
+1 & -1 & 0  & 0 & 1\\
+1 & 1 & 0 & -3 & 0\\
+2 & -1 & 0 & 1 & -1\\
+-1 & 2 & 0 & -2 & -1
+\end{bmatrix}
+,~b=
+\begin{bmatrix}
+3 \\
+6 \\
+5 \\
+-1
+\end{bmatrix}
+\]
+Program kami hanya menerima matriks \textit{augmented}, oleh karena itu perlu kita gabungkan kedua matriks tersebut menjadi matriks \textit{augmented}. 
+\[A=\left(
+\begin{array}{ccccc|c}
+1 & -1 & 0  & 0 & 1 & 3\\
+1 & 1 & 0 & -3 & 0 & 6\\
+2 & -1 & 0 & 1 & -1 & 5\\
+-1 & 2 & 0 & -2 & -1 & -1\\
+\end{array}\right)
+\]
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SPLAx2.1.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx2.1.2.png}
+    \caption{Eliminasi Gauss\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx2.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx2.1.3.png}
+    \caption{Eliminasi Gauss\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx2.1.2}
+\end{figure}
+
+Program menggunakan metode eliminasi Gauss untuk mendapatkan solusi dari sistem persamaan linear $A$ tersebut. Setelah menerapkan metode tersebut, didapatkan hasil matriks eselon baris sebagai berikut. 
+\[
+\begin{bmatrix}
+1 & -0.5 & 0 & 0.5 & -0.5 & 2.5\\
+0 & 1 & 0 & -2.333 & 0.333 & 2.333\\
+0 & 0 & 0 & 1 & -1 & -1\\
+0 & 0 & 0 & 0 & 0 & 0\\
+\end{bmatrix}
+\]
+
+Jika kita analisis matriks, tinjau baris terakhir ($R4$), elemen seluruh kolom bernilai nol. Hal ini mengindikasikan kemungkinan jawaban adalah solusi tak hingga/banyak. Persamaan solusi untuk SPL A dapat dilihat sebagai berikut :
+\begin{align*}
+    x_1-0.5x_2+0.5x_4-0.5x_5 &=2.5\\
+    x_2 -2.333x_4 + 0.333x_5 &= 2.333\\
+    x_4-x_5 &=-1\\
+\end{align*}
+Misalkan $x_3=s$ dan $x_5=t$, maka diperoleh :
+\begin{align*}
+x_1 = 2.5+0.5(2t)-0.5(-1+t)+0.5t&=3+t\\
+x_2 = 2.333 +2.333(-1+t)-0.333t&=2t\\
+x_3 &= s\\
+x_4 &= -1 + t\\
+x_5 &= t
+\end{align*}
+Hasil analisis kami dengan hasil program tidak ada perbedaan maka program sudah berhasil memberikan jawaban yang benar. 
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx2.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx2.2.2.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx2.2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx2.2.3.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx2.2.2}
+\end{figure}
+
+Hasil dari metode eliminiasi Gauss-Jordan untuk kasus ini kurang lebih sama dengan hasil eliminasi Gauss sebelumnya. Namun, matriks A sekarang lebih tereduksi sehingga solusinya lebih terlihat jelas. 
+\[
+\begin{bmatrix}
+1 & 0 & 0 & 0 & -1 & 3\\
+0 & 1 & 0 & 0 & -2 & 0\\
+0 & 0 & 0 & 1 & -1 & -1\\
+0 & 0 & 0 & 0 & 0 & 0\\
+\end{bmatrix}
+\]
+Hasil yang tereduksi memudahkan untuk menentukan persamaan untuk solusi sistem persamaan linear yang baru. Diperoleh beberapa persamaan sebagai berikut. 
+\begin{align*}
+    x_1 - x_5 &= 3\\
+    x_2 - 2x_5 &= 0\\
+    x_4 - x_5 &= -1\\
+\end{align*}
+Dari persamaan tersebut, langsung terlihat apa saja variabel yang bisa dibuat parametrik yaitu $x_3=s$ dan $x_5=t$. Maka diperoleh solusi dari sistem persamaan linear sebagai berikut.
+\begin{align*}
+    x_1 &= 3 + t\\
+    x_2 &= 2t\\
+    x_3 &= s\\
+    x_4 &= -1+t\\
+    x_5 &= t
+\end{align*}
+Solusi sistem persamaan linear dengan metode eliminasi Gauss-Jordan sama dengan metode eliminasi Gauss. Oleh karena itu, kami dapat memvalidasi jawaban tersebut. 
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx2.3.1.png}
+    \caption{Metode Cramer. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx2.3}
+\end{figure}
+
+Metode Cramer $x_i=\frac{det(A_i)}{det(A)}$ membutuhkan determinan dari matriks A. Namun, jumlah persamaan ($m$) $\neq$ jumlah variabel ($n-1$) pada sistem persamaan linear A. Oleh karena itu, tidak memungkinkan untuk menerapkan metode Cramer pada kasus 2 tanpa determinan. 
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx2.4.1.png}
+    \caption{Matriks Balikan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx2.4}
+\end{figure}
+
+Untuk memperoleh solusi dengan menggunakan matriks balikan. Kita perlu mencari $det(A)$ untuk mencari invers dari matriks tersebut. Namun, jumlah persamaan ($m$) dan jumlah variabel ($n-1$) tidak sama, maka determinan tidak dapat dicari. Alhasil kita tidak bisa mencari solusi dari SPL kasus ini dengan menggunakan metode matriks balikan.
+
+\subsubsection{Kasus Uji 3}
+\[A=
+\begin{bmatrix}
+0 & 1 & 0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1 & 1 & 1\\
+0 & 1 & 0 & 0 & 0 & 1\\
+\end{bmatrix}
+,~b=
+\begin{bmatrix}
+    2\\-1\\1
+\end{bmatrix}
+\]
+
+Program kami menerima input matriks augmented untuk SPL maka kami ubah matriks tersebut menjadi matriks augmented.
+\[\left(
+\begin{array}{cccccc|c}
+0 & 1 & 0 & 0 & 1 & 0 & 2\\
+0 & 0 & 0 & 1 & 1 & 1 & -1\\
+0 & 1 & 0 & 0 & 0 & 1 & 1
+\end{array}\right)
+\]
+
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx3.1.1.png}
+    \includegraphics[width=0.4\linewidth]{SPLAx3.1.2.png}
+    \caption{Eliminasi Gauss.\footnotesize Dokumentasi Pribadi}
+    \label{SPLAx3.1}
+\end{figure}
+
+Pada kasus 3, metode eliminasi Gauss cukup mudah untuk dilakukan karena elemen yang sudah bernilai 1 dan 0. Oleh karena itu, hanya perlu dua langkah untuk menyelesaikan eliminasi Gauss pada kasus ini, yaitu menukar baris pertama ($R_1$) dengan baris ketiga ($R_3$), lalu $R_3$ dikurangi $R_1$. Meskipun tidak terdapat baris yang elemennya bernilai nol semua, tetapi tidak menutup kemungkinan sebuah SPL memiliki solusi banyak. 
+Hasil eliminasi Gauss pada matriks $A$ : 
+\[
+\begin{bmatrix}
+0 & 1 & 0 & 0 & 0 & 1 & 1\\
+0 & 0 & 0 & 1 & 1 & 1 & -1\\
+0 & 0 & 0 & 0 & 1 & -1 & 1\\
+\end{bmatrix}
+\rightarrow~
+\begin{aligned}
+x_2 + x_6 &= 1\\
+x_4 + x_5 +x_6 &= -1\\
+x_5 - x_6 &= 1\\
+\end{aligned}
+\]
+Misalkan, $x_1=s$, $x_3=t$, dan $x_6=u$ maka : 
+\begin{align*}
+x_1 &= s\\
+x_2 &= 1 - u\\
+x_3 &= t\\
+x_4 &= -2 -2u\\
+x_5 &= 1 + u\\
+x_6 &= u
+\end{align*}
+
+Program kami mengotomatiskan parametrik pertama s, t, u, dan seterusnya. Dan juga dari eliminasi Gauss sudah sesuai dengan analisis kami, maka kami dapat memvalidasi jawaban tersebut.
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.46\linewidth]{SPLAx3.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx3.2.2.png}
+    \caption{Eliminasi Gauss-Jordan. \footnotesize Dokumentasi pribadi}
+    \label{SPLAx3.2}
+\end{figure}
+
+Metode eliminasi Gauss-Jordan kurang lebih sama seperti penjelasan sebelumnya, hasil yang diberikan hanya lebih tereduksi dan lebih singkat. Solusi tetap sama dan lebih mudah membayangkan variabel yang berupa parametrik. 
+\begin{align*}
+x_1 &= s\\
+x_2 &= 1 - u\\
+x_3 &= t\\
+x_4 &= -2 -2u\\
+x_5 &= 1 + u\\
+x_6 &= u
+\end{align*}
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx3.3.1.png}
+    \caption{Metode Cramer. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx3.3}
+\end{figure}
+
+Dikarenakan ukuran matriks A sebelum \textit{augmented}, berukuran ($3\times6$), maka metode Cramer tidak dapat diberlakukan karena jumlah persamaan ($m$) $\neq$ jumlah variabel ($n$). Jika matriks tidak berbentuk persegi ($n\times n)$ maka determinan tidak dapat dicari dan tidak dapat menggunakan metode Cramer.
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx3.4.1.png}
+    \caption{Matriks Balikan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx3.4}
+\end{figure}
+
+Metode matriks balikan hanya dapat diberlakukan jika, jumlah persamaan ($m$) sama dengan jumlah variabel ($n$) pada matriks A sebelum \textit{augmented}. Oleh karena itu, ketidaksamaan ukuran matriks A mengakibatkan pencarian determinan menjadi tidak mungkin. Alhasil matriks balikan tidak dapat dicari maupun digunakan.
+
+\subsubsection{Kasus Uji 4}
+\[
+A=H=\begin{bmatrix}
+1 & \frac{1}{2} & \frac{1}{3} & \cdots & \frac{1}{n}\\
+\frac{1}{2} & \frac{1}{3} &\frac{1}{4} & \cdots & \frac{1}{n+1}\\
+\frac{1}{3} &\frac{1}{4}& \frac{1}{5} & \cdots & \frac{1}{n+2}\\
+\vdots & \vdots &\vdots &\ddots & \vdots\\
+\frac{1}{n} & \frac{1}{n+1} & \frac{1}{n+2} & \cdots & \frac{1}{2n-1}
+\end{bmatrix}
+,~b= \begin{bmatrix}
+1\\0\\ \vdots\\ 0
+\end{bmatrix}
+\]
+
+$H$ adalah matriks Hilbert. Program kami akan menguji untuk $n=6$ dan $n=10.$ Perlu diingat bahwa hasil dari matriks Hilbert dapat berupa desimal yang sangat kecil yang menyebabkan akurasi numerik semakin tidak konsisten. 
+
+\textbf{\large Uji $n$ = 6}\\
+Maka matriks \textit{augmented}-nya :
+\[\left(
+\begin{array}{cccccc|c}
+1 & \frac{1}{2} & \frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & 1\\
+\frac{1}{2} & \frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & 0\\
+\frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & 0\\
+\frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & 0\\
+\frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & 0\\
+\frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & 0\\
+\end{array}\right)
+\]
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx4.1.1.png}
+    \caption{Eliminasi Gauss\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx4.1.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx4.1.5.png}\\
+    \includegraphics[width=0.47\linewidth]{SPLAx4.1.6.png}
+    \caption{Eliminasi Gauss\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx4.1.2}
+\end{figure}
+
+Matriks Hilbert merupakan matriks yang tidak stabil secara numerik. Program kami hanya menangani pembulatan hingga 3 angka dibelakang koma. Penerapan eliminasi Gauss pada kasus 4, dapat dibilang sukses karena menghasilkan solusi yang terdefinisi dan bulat. Langkah-langkah yang digunakan yaitu penentuan pivot lalu eliminasi baris yang lainnya dengan perkalian baris sebuah pivot. Hal tersebut dilakukan hingga mendapatkan matriks berupa \textit{leading one}. Nilai $-0$ kemungkinan besar berasal dari angka desimal negatif yang jika dibulat menjadi 0 (contohnya $-0.0004$). 
+Kita mendapatkan hasil akhir matriks \[
+\begin{bmatrix}
+1 & 0.5 & 0.333 & 0.25 & 0.2 & 0.167 & 1\\
+0 & 1 & 1.067 & 1 & 0.914 & 0.833 & -4\\
+0 & 0 & 1 & 1.667 & 2.057 & 2.273 & 12\\
+0 & 0 & 0 & 1 & 2.057 & 2.922 & -108\\
+0 & 0 & 0 & 0 & 1 & 2.525 & 560\\
+0 & 0 & 0 & 0 & 0 & 1 & -2772\\
+\end{bmatrix}
+\]
+Dikarenakan semua kolom mempunyai leading onenya masing-masing. Solusi dari sistem persamaan linear kasus 4 untuk $n=6$ dapat dicari. 
+\begin{align*}
+    x_1&=36\\
+    x_2&=-630\\
+    x_3&=3360\\
+    x_4&=-7560\\
+    x_5&=7560\\
+    x_6&=-2772
+\end{align*}
+Dengan bantuan matrix calculator pada web : \href{https://matrixcalc.org/}{Website Matrix Calculator}. Kami dapat memvalidasi jawaban program kami.
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx4.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAx4.2.2.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx4.2.1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAx4.2.7.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx4.2.2}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx4.2.9.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize3. Dokumentasi Pribadi}
+    \label{SPLAx4.2.3}
+\end{figure}
+
+Metode eliminasi Gauss-Jordan, hasil matriksnya lebih tereduksi dari hasil matriks eliminasi Gauss sebelumnya. Sehingga, terlihat dari matriksnya langsung terlihat solusi dari sistem persamaan linear tersebut. 
+\[
+\begin{bmatrix}
+1 & 0 & 0 & 0 & 0 & 0 & 36\\
+0 & 1 & 0 & 0 & 0 & 0 & -630\\
+0 & 0 & 1 & 0 & 0 & 0 & 3360\\
+0 & 0 & 0 & 1 & 0 & 0 & -7560\\
+0 & 0 & 0 & 0 & 1 & 0 & 7560\\
+0 & 0 & 0 & 0 & 0 & 1 & -2772\\
+\end{bmatrix}\rightarrow~
+\begin{aligned}
+    x_1 &= 36\\
+    x_2 &= -630\\
+    x_3 &= 3360\\
+    x_4 &= -7560\\
+    x_5 &= 7560\\
+    x_6 &= -2772\\
+\end{aligned}
+\]
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx4.3.1.png}
+    \caption{Metode Cramer\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx4.3.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx4.3.2.png}
+    \caption{Metode Cramer\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx4.3.2}
+\end{figure}
+Matriks Hilbert terkenal dengan ketidakstabilannya sebagai numerik. Kita bisa tinjau balik pada Kasus uji bagian \textit{\textbf{Determinan}}, di sana kita mencari determinan dari matriks Hilbert. Karena matriks Hilbert memiliki determinan yang sangat kecil mendekati nol, maka program kami terpaksa membulatkannya ke $0$ sehingga kasus uji ini tidak bisa dijalankan dengan metode cramer.
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLAx4.4.1.png}
+    \caption{Matriks Balikan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx4.4}
+\end{figure}
+Karena matriks Hilbert tidak mempunyai determinan untuk program kami. Maka metode matriks balikan tidak dapat diberlakukan untuk kasus uji ini. Sehingga program kami menyimpulkan sistem persamaan ini tidak mempunyai solusi.
+
+\textbf{\large Uji n = 10}
+\[\left(
+\begin{array}{cccccccccc|c}
+1 & \frac{1}{2} & \frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & 1\\
+\frac{1}{2} & \frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & 0\\
+\frac{1}{3} & \frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & 0\\
+\frac{1}{4} & \frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & 0\\
+\frac{1}{5} & \frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & 0\\
+\frac{1}{6} & \frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & \frac{1}{15} & 0\\
+\frac{1}{7} & \frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & \frac{1}{15} & \frac{1}{16} & 0\\
+\frac{1}{8} & \frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & \frac{1}{15} & \frac{1}{16} & \frac{1}{17} & 0\\
+\frac{1}{9} & \frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & \frac{1}{15} & \frac{1}{16} & \frac{1}{17} & \frac{1}{18} & 0\\
+\frac{1}{10} & \frac{1}{11} & \frac{1}{12} & \frac{1}{13} & \frac{1}{14} & \frac{1}{15} & \frac{1}{16} & \frac{1}{17} & \frac{1}{18} & \frac{1}{19} & 0
+\end{array}\right)
+\]
+
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SPLAx24.1.1.png}
+    \caption{Eliminasi Gauss\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAx24.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SPLAx24.1.2.png}
+    \caption{Eliminasi Gauss\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAx24.1.2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SPLAx24.1.18.png}\\
+    \includegraphics[width=0.5\linewidth]{SPLAx24.1.19.png}\\
+    \caption{Eliminasi Gauss\footnotesize3. Dokumentasi Pribadi}
+    \label{SPLAx24.1.3}
+\end{figure}
+
+Untuk kasus uji $n =10$, langkah-langkah penyelesaian sangat banyak hingga ratusan barisan. Namun hasil akhir dapat ditemukan.
+Dari hasil matriks terakhir dapat ditemukan solusi,
+\begin{align*}
+    x_1 &= 99.997\\
+    x_2 &= -4949.750\\
+    x_3 &= 79194.641\\
+    x_4 &= -600551.105\\
+    x_5 &= 2522286.119\\
+    x_6 &= -6305655.592\\
+    x_7 &= 9608540.728\\
+    x_8 &= -8750574.721\\
+    x_9 &= 4375261.017\\
+    x_{10} &= -923661.334
+\end{align*}
+Solusi yang program kami dapatkan kurang lebih sudah mendekati kebenaran. Kurangnya presisi disebabkan oleh pembulatan yang dilakukan oleh program kami. Jika kita tinjau pada solusi dari web : \href{https://matrixcalc.org/}{Website Matrix Calculator} selisih solusinya dengan solusi kami hanya berbeda $\leq 0.009\%$. Oleh karena itu, hasil program kami kurang lebih sudah benar. 
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx24.2.1.png}
+    \caption{Eliminasi Gauss-Jordan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx24.2}
+\end{figure}
+
+Hasil dari metode eliminasi Gauss-Jordan memperlihatkan kepada kita lebih jelas hasil dari solusi sistem persamaan linear $A$. Karena semua kolom sudah tereduksi dan solusinya sama dengan eliminasi Gauss sebelumnya. 
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx24.3.1.png}
+    \caption{Metode Cramer. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx24.3}
+\end{figure}
+
+Untuk kasus uji $n=10$, terdapat ratusan baris yang diberikan. Sehingga kurang efektif untuk menggunakan metode Cramer, karena kita harus menghitung determinannya terlebih dulu. Jika kita tinjau balik determinan dari matriks Hilbert, determinannya bernilai nol. Sama seperti hal tersebut, pada program kami didapatkan perkalian $det(A)=1\times0.083\times0.006\times0.001\times-0\times0\times-0\times0\times-0\times0=0$. Karena determinan $A$ bernilai nol maka metode Cramer tidak bisa diberlakukan pada kasus uji ini
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAx24.4.1.png}
+    \caption{Matriks Balikan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAx24.4}
+\end{figure}
+
+Dengan menggunakan hasil sebelumnya pada metode cramer, determinannya bernilai 0. Oleh karena itu, kita tidak bisa menggunakan metode matriks balikan. Maka program kami menyimpulkan sistem persamaan linear $A$ tidak mempunyai solusi.
+
+\subsection{Sistem Persamaan Linear Berbentuk Matriks \textit{Augmented}}
+\subsubsection{Kasus Uji 1}
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{SPLAug1.1.1.png}
+    \includegraphics[width=0.45\linewidth]{SPLAug1.1.2.png}
+    \caption{Eliminasi Gauss.\footnotesize Dokumentasi Pribadi}
+    \label{Gauss}
+\end{figure}
+
+\[
+\begin{bmatrix}
+1 & -1 & 2 & -1 & -1\\
+2 & 1 & -2 & -2 & -2\\
+-1 & 2 & -4 & 1 & 1\\
+3 & 0 & 0 & -3 & -3\\
+\end{bmatrix}
+\]
+Pada penyelesaian SPL menggunakan metode eliminasi Gauss di atas, sistem persamaan direduksi langkah demi langkah menjadi matriks eselon baris. 
+\[
+\begin{bmatrix}
+1 & 0 & 0 & -1 & -1\\
+0 & 1 & -2 & 0 & 0\\
+0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0\\
+\end{bmatrix}
+\]
+Maka dari itu didapatkan 
+
+\begin{align*}
+    x_{1} -x_{4} &= -1 \\
+    x_{2} -2x_{3} &= 0
+\end{align*}
+Misalkan $x_{3} = s$ dan $x_{4}=t$. Program kami dibuat agar parametrik pertama pasti s dan seterusnya dilanjutkan alfabetnya. Sehingga didapatkan solusi akhir :\\
+$x_{1} = -1 + t,~ x_{2} = 2s, ~x_{3} = s, ~x_{4} = t$.
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{SPLAug1.2.1.png}
+    \includegraphics[width=0.45\linewidth]{SPLAug1.2.2.png}
+    \caption{Eliminasi Gauss-Jordan. \footnotesize Dokumentasi Pribadi}
+    \label{GaussJordan}
+\end{figure}
+
+Metode eliminasi Gauss-Jordan yaitu melakukan OBE hingga terdapat matriks eselon baris tereduksi dilakukan pada matriks :
+\[
+\begin{bmatrix}
+1 & -1 & 2 & -1 & -1\\
+2 & 1 & -2 & -2 & -2\\
+-1 & 2 & -4 & 1 & 1\\
+3 & 0 & 0 & -3 & -3\\
+\end{bmatrix}
+\]
+Namun, hasil akhir metode ini sama persis dengan hasil metode eliminasi Gauss sebelumnya yaitu:
+\[
+\begin{bmatrix}
+1 & 0 & 0 & -1 & -1\\
+0 & 1 & -2 & 0 & 0\\
+0 & 0 & 0 & 0 & 0\\
+0 & 0 & 0 & 0 & 0\\
+\end{bmatrix}
+\]
+Pada akhirnya, didapatkan solusi yang sama yaitu $x_{1} = -1 + t,~ x_{2} = 2s, ~x_{3} = s, ~x_{4} = t$.
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.49\linewidth]{SPLAug1.3.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAug1.3.2.png}
+    \caption{Kaidah Cramer\footnotesize1. Dokumentasi Pribadi}
+    \label{Cramer1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.49\linewidth]{SPLAug1.3.3.png}
+    \caption{Kaidah Cramer\footnotesize2. Dokumentasi Pribadi}
+    \label{Cramer2}
+\end{figure}
+Jika jenis solusi suatu sistem persamaan linear di antara solusi banyak atau tidak mempunyai solusi, maka dapat dipastikan determinan matriks tersebut bernilai 0. Misalkan A adalah representasi matriksnya, maka dari Metode Cramer, solusi $x_{i}=\frac{det(A_{i})}{det(A)}$. Tetapi karena $det(A) = 0$ maka solusi dianggap tidak ada.
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SPLAug1.4.1.png}
+    \caption{Matriks Balikan.\footnotesize Dokumentasi Pribadi}
+    \label{SPLInvers}
+\end{figure}
+Solusi dari sistem persamaan linear dapat dicari dengan $A^{-1}.A.x=A^{-1}.B$ atau $A.A^{-1}.x=B.A^{-1}$. Sifat $A.A^{-1}=I$ dan $I.x=x$ digunakan dalam metode ini sehingga langsung didapatkan solusinya. Namun, karena determinannya nol maka matriks tersebut tidak mempunyai invers dan solusi tidak dapat dicari.
+
+\subsubsection{Kasus Uji 2}
+\[
+\begin{bmatrix}
+2 & 0 & 8 & 0 & 8\\
+0 & 1 & 0 & 4 & 4\\
+-4 & 0 & 6 & 0 & 6\\
+0 & -2 & 0 & 3 & -1\\
+2 & 0 & -4 & 0 & -4\\
+0 & 1 & 0 & -2 & 0
+\end{bmatrix}
+\]
+
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.53\linewidth]{SPLAug2.1.1.png}
+    \includegraphics[width=0.45\linewidth]{SPLAug2.1.2.png}
+    \caption{Eliminasi Gauss\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLGauss2.1.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.53\linewidth]{SPLAug2.1.3.png}
+    \caption{Eliminasi Gauss\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLGauss2.1.2}
+\end{figure}
+
+Pada kasus uji 2, setelah dilakukan metode eliminasi Gauss hingga menghasilkan matriks eselon baris didapatkan suatu baris yang elemennya semua nol kecuali kolom terakhir (b).
+\[
+\begin{bmatrix}
+    1 & 0 & -1.5 & 0 & -1.5\\
+    0 & 1 & 0 & -1.5 & 0.5\\
+    0 & 0 & 1 & 0 & 1\\
+    0 & 0 & 0 & 1 & 0.636\\
+    0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & -0.182\\
+\end{bmatrix}
+\]
+Jika kita mendapatkan hasil suatu OBE dengan hasil akhir terdapat baris yang bernilai nol semua kecuali elemen kolom terakhir, maka kemungkinan besar sistem persamaan linear tersebut tidak mempunyai solusi. Kita mendapatkan $0x_{1} +0x_{2}+0x_{3}+0x_{4}=-0.182$. Suatu yang dikalikan 0 pasti 0 maka persamaan tersebut tidak masuk akal sehingga sistem persamaan linear dalam bentuk augmented ini tidak mempunyai solusi
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAug2.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLAug2.2.2.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLAug2.2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLAug2.2.3.png}\\
+    \includegraphics[width=0.47\linewidth]{SPLAug2.2.4.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLAug2.2.2}
+\end{figure}
+
+Penerapan metode eliminasi Gauss-Jordan pada kasus ini kurang lebih sama dengan metode eliminasi Gauss, perbedaannya hanya matriks yang diperoleh dari Gauss-Jordan matriks eselon tereduksi jadi elemen yang ada di atas dan di bawah \textit{leading one} bernilai 0.
+\[
+\begin{bmatrix}
+    1 & 0 & 0 & 0 & 0\\
+    0 & 1 & 0 & 0 & 1.455\\
+    0 & 0 & 1 & 0 & 1\\
+    0 & 0 & 0 & 1 & 0.636\\
+    0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & -0.182\\
+\end{bmatrix}
+\]
+Pada hasil metode Gauss-Jordan, masih didapatkan baris yang elemennya semua bernilai $0$ kecuali kolom terakhir $-0.182$ sehingga solusi dari matriks ini tidak ada. 
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAug2.3.1.png}
+    \caption{Kaidah Cramer. \footnotesize Dokumentasi Pribadi}
+    \label{SPLAug2.3}
+\end{figure}
+Metode \textit{Cramer} hanya dapat diberlakukan jika matriks yang diinput berupa persegi (jumlah persamaan dan jumlah variabel sama). Namun, pada kasus ini jumlah persamaan ($m$) terdapat $6$ dan jumlah variabel ($n$) terdapat ($jumlah~kolom-1 = 4$). Dari bentuknya, matriks sudah bukan persegi maka kaidah cramer tidak dapat diberlakukan.
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{SPLAug2.4.1.png}
+    \caption{Matriks Balikan.\footnotesize Dokumentasi Pribadi}
+    \label{SPLAug2.4}
+\end{figure}
+Metode matriks balikan hanya dapat digunakan untuk matriks persegi yaitu pada kasus 2 (n,n-1), karena kolom terakhir merupakan hasil ($b$). Tetapi jumlah persamaan ($m$) dan jumlah variabel ($n$) pada sistem persamaan linear augmented $m \neq n-1$. Oleh karena itu, determinan matriks tidak dapat dicari, dan metode tidak dapat diberlakukan.
+
+\subsection{Sistem Persamaan Linear Berbentuk Umum}
+\subsubsection{Kasus Uji 1}
+
+\begin{align*}
+8x_1 &+ x_2 + 3x_3 + 2x_4 &= 0 \\
+2x_1 &+ 9x_2 - x_3 - 2x_4 &= 1 \\
+x_1  &+ 3x_2 + 2x_3 - x_4 &= 2 \\
+x_1  &+ 6x_3 + 4x_4 &= 3
+\end{align*}
+Sebelum masuk ke program, kita perlu membuat sistem persamaan linear tersebut menjadi matriks augmented terlebih dahulu.
+\[\left(
+\begin{array}{cccc|c}
+8 & 1 & 3 & 2 & 0\\ 
+2 & 9 & -1 & -2 & 1\\ 
+1 & 3 & 2 & -1 & 2\\ 
+1 & 6 & 0 & 4 & 3\\ 
+\end{array}
+\right)
+\]
+
+\textbf{Metode Eliminasi Gauss}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.1.1.png}\\
+    \includegraphics[width=0.7\linewidth]{SPLU1.1.3.png}
+    \caption{Eliminasi Gauss. \footnotesize Dokumentasi Pribadi}
+    \label{SPLU1.1}
+\end{figure}
+Hasil eliminasi Gauss yang diperoleh sudah benar dan menunjukkan bahwa sistem persamaan memiliki solusi unik. Pertukaran baris dan normalisasi baris membantu perhitungan OBE. Setelah eliminasi, perhitungan, dan pertukaran bertahap, matriks berhasil direduksi hingga membentuk matriks eselon baris.
+\[
+\begin{bmatrix}
+1 & 0.125 & 0.375 & 0.25 & 0\\
+0 & 1 & -0.064 & 0.638 & 0.511\\
+0 & 0 & 1 & -1.706 & 0.294\\
+0 & 0 & 0 & 1 & -0.308\\
+\end{bmatrix}\rightarrow
+\begin{aligned}
+    x_1 &= 0.077\\
+    x_2 &= 0.692\\
+    x_3 &= -0.231\\
+    x_4 &= -0.308\\
+\end{aligned}
+\]
+Langkah-langkah yang dilakukan program kami sudah benar, dan kasus uji dapat diselesaikan dengan metode eliminasi Gauss dengan cukup lancar karena semua kolom mempunyai \textit{leading one}-nya masing-masing sehingga mudah untuk menentukan solusi.
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.2.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.2.2.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLU1.2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.2.3.png}\\
+    \includegraphics[width=0.47\linewidth]{SPLU1.2.4.png}
+    \caption{Eliminasi Gauss-Jordan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLU1.2.2}
+\end{figure}
+Setelah melakukan eliminasi maju, kita melakukan eliminasi mundur untuk metode eliminasi Gauss-Jordan untuk mendapatkan matriks yang lebih tereduksi. Program kami berhasil membuat matriks eselon baris tereduksi hasil dari metode Gauss-Jordan. 
+\[
+\begin{bmatrix}
+ 1 & 0 & 0 & 0 & kubik\\
+ 0 & 1 & 0 & 0 & 0.692 \\
+ 0 & 0 & 1 & 0 & -0.23\\
+0 & 0 & 0 & 1 & -0.308
+\end{bmatrix}\rightarrow
+\begin{aligned}
+    ~x_1 &=0.077\\
+    x_2 &= 0.692\\
+    x_3 &= -0.231\\
+    x_4 &= -0.308\\
+\end{aligned}
+\]
+Metode eliminasi Gauss-Jordan pada kasus ini memudahkan kami untuk melihat bagaimana solusi tersebut dapat tercapai.
+
+\textbf{Metode Cramer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.2.png}
+    \caption{Metode Cramer\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLU1.3.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.3.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.4.png}
+    \caption{Metode Cramer\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLU1.3.2}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.13.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.14.png}
+    \caption{Metode Cramer\footnotesize3. Dokumentasi Pribadi}
+    \label{SPLU1.3.3}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.3.15.png}
+    \caption{Metode Cramer\footnotesize4. Dokumentasi Pribadi}
+    \label{SPLU1.3.4}
+\end{figure}
+
+Matriks A merupakan matriks persegi dan memiliki determinan sesuai dengan program yang kami jalankan. Metode kofaktor yang program kami lakukan memang memberikan banyak langkah hingga ratusan barisan. Tetapi pada akhirnya semua solusi dapat ditemukan karena semua $det(A_i)$ dapat ditemukan. Seperti yang ditunjukkan pada program kami, maka solusi didapatkan. 
+\begin{align*}
+    x_1 &= \frac{det(A_1)}{det(A)} =0.077\\
+    x_2 &= \frac{det(A_2)}{det(A)} =0.692\\
+    x_3 &= \frac{det(A_3)}{det(A)} =-0.231\\
+    x_4 &= \frac{det(A_4)}{det(A)} =-0.308\\
+\end{align*}
+
+\textbf{Metode Matriks Balikan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.4.1.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.4.2.png}
+    \caption{Matriks Balikan\footnotesize1. Dokumentasi Pribadi}
+    \label{SPLU1.4.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU1.4.3.png}
+    \includegraphics[width=0.47\linewidth]{SPLU1.4.4.png}
+    \caption{Matriks Balikan\footnotesize2. Dokumentasi Pribadi}
+    \label{SPLU1.4.2}
+\end{figure}
+
+Solusi $Ax=b$ dapat dihitung dengan mengalikan ruas kiri dengan invers dari matriks $A$. Program kami melakukan operasi $x=A^{-1}.b$
+\[
+\begin{bmatrix}
+0.092 & 0.154 & -0.062 & 0.015 \\
+-0.055 & 0.099 & 0.132 & 0.110 \\
+0.066 & -0.319 & 0.242 & -0.132 \\
+0.059 & -0.187 & -0.182 & 0.081
+\end{bmatrix}
+\begin{bmatrix}
+0 \\ 1 \\ 2 \\ 3
+\end{bmatrix}
+=
+\begin{bmatrix}
+0.075 \\ 0.693 \\ -0.231 \\ -0.308
+\end{bmatrix}.
+\]
+Operasi perkalian dapat dilihat sebagai berikut : 
+\[
+\begin{aligned}
+x_1 &=0.092\cdot0 + 0.154\cdot1 + (-0.062)\cdot2 +0.015\cdot3= 0 +0.154-0.124+0.045 = 0.075\\
+x_2 &= (-0.055)\cdot0+0.099\cdot1+0.132\cdot2+0.110\cdot3=0+0.099+0.264+0.330=0.693\\
+x_3&=0.066\cdot0+(-0.319)\cdot1+0.242\cdot2+(-0.132)\cdot3=0-0.319+0.484-0.396=-0.231\\
+x_4 &=0.059\cdot0+(-0.187)\cdot1+(-0.182)\cdot2+0.081\cdot3=0-0.187-0.364+0.243=-0.308
+\end{aligned}
+\]
+
+\subsubsection{Kasus Uji 2}
+\[
+\begin{aligned}
+x_7 + x_8 + x_9 &= 13.00 \\
+x_4 + x_5 + x_6 &= 15.00 \\
+x_1 + x_2 + x_3 &= 8.00 \\
+0.04289(x_3 + x_5 + x_7) + 0.75(x_6 + x_8) + 0.61396x_9 &= 14.79 \\
+0.91421(x_3 + x_5 + x_7) + 0.25(x_2 + x_4 + x_6 + x_8) &= 14.31 \\
+0.04289(x_3 + x_5 + x_7) + 0.75(x_2 + x_4) + 0.61396x_1 &= 3.81 \\
+x_3 + x_6 + x_9 &= 18.00 \\
+x_2 + x_5 + x_8 &= 12.00 \\
+x_1 + x_4 + x_7 &= 6.00 \\
+0.04289(x_1 + x_3 + x_9) + 0.75(x_2 + x_6) + 0.61396x_3 &= 10.51 \\
+0.91421(x_1 + x_5 + x_9) + 0.25(x_2 + x_4 + x_6 + x_8) &= 16.13 \\
+0.04289(x_1 + x_3 + x_9) + 0.75(x_4 + x_8) + 0.61396x_7 &= 7.04
+\end{aligned}
+\]
+Sebelumnya, kami konversi sistem persamaan linear tersebut ke dalam bentuk matriks \textit{augmented} terlebih dahulu agar dapat terbaca oleh program kami. 
+\[ A=
+\left[
+\begin{array}{ccccccccc|c}
+0 & 0 & 0 & 0 & 0 & 0 & 1 & 1 & 1 & 13.00 \\ 
+0 & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0 & 15.00 \\ 
+1 & 1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 8.00 \\
+0 & 0 & 0.04289 & 0 & 0.04289 & 0.75 & 0.04289 & 0.75 & 0.61396 & 14.79 \\ 
+0 & 0.25 & 0.91421 & 0.25 & 0.91421 & 0.25 & 0.91421 & 0.25 & 0 & 14.31 \\ 
+0.61396 & 0.75 & 0.04289 & 0.75 & 0.04289 & 0 & 0.04289 & 0 & 0 & 3.81 \\
+0 & 0 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 18.00 \\ 
+0 & 1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 12.00 \\ 
+1 & 0 & 0 & 1 & 0 & 0 & 1 & 0 & 0 & 6.00 \\
+0 & 0.75 & 0.04289 & 0 & 0 & 0.75 & 0 & 0 & 0.61396 & 10.51 \\ 
+0.91421 & 0.25 & 0 & 0.25 & 0.91421 & 0.25 & 0 & 0.25 & 0.91421 & 16.13 \\ 
+0.04289 & 0 & 0.04289 & 0.75 & 0 & 0 & 0.61396 & 0.75 & 0 & 7.04
+\end{array}
+\right]
+\]
+
+\textbf{Metode Eliminasi Gauss}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU2.1.1}
+    \caption{Eliminasi Gauss. \footnotesize Dokumentasi Pribadi}
+    \label{SPLU2.1}
+\end{figure}
+Setelah menerapkan eliminasi Gauss pada matriks A. Didapatkan ciri-ciri solusi tidak ada karena pada baris terakhir hasil reduksi, elemennya bernilai nol semua kecuali untuk elemen kolom terakhir. Tidak ada solusi yang memenuhi $0x_1+0x_2 + 0x_3 +0x_4+0x_5+0x_6+0x_7+0x_8+0x_9=-0.002$. Oleh karena itu, kasus ini tidak mempunyai solusi.
+
+\textbf{Metode Eliminasi Gauss-Jordan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{SPLU2.2.1}
+    \caption{Eliminasi Gauss-Jordan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLU2.2}
+\end{figure}
+Dengan menggunakan metode eliminasi Gauss-Jordan, didapatkan hasil yang kurang lebih sama dengan hasil eliminasi Gauss sebelumnya, perbedaannya hanya terletak pada hasil yang lebih tereduksi. Namun, baris terakhir masih menunjukkan tidak adanya solusi. Oleh karena itu, SPL A tidak mempunyai solusi.
+
+\textbf{Metode Cramer}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLU2.3.1.png}
+    \caption{Metode Cramer. \footnotesize Dokumentasi Pribadi}
+    \label{SPLU2.3}
+\end{figure}
+
+Metode Cramer $x_i=\frac{det(A_i)}{det(A)}$ membutuhkan determinan dari matriks A. Namun, jumlah persamaan ($m$) $\neq$ jumlah variabel ($n-1$) pada sistem persamaan linear A. Oleh karena itu, tidak memungkinkan untuk menerapkan metode Cramer pada kasus 2 tanpa determinan.
+
+\textbf{Metode Matriks Balikan}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{SPLU2.4.1.png}
+    \caption{Matriks Balikan. \footnotesize Dokumentasi Pribadi}
+    \label{SPLU2.4}
+\end{figure}
+
+Untuk memperoleh solusi dengan menggunakan matriks balikan. Kita perlu mencari $det(A)$ untuk mencari invers dari matriks tersebut. Namun, jumlah persamaan ($m$) dan jumlah variabel ($n-1$) tidak sama, maka determinan tidak dapat dicari. Alhasil kita tidak bisa mencari solusi dari SPL kasus ini dengan menggunakan metode matriks balikan.
+
+\subsection{Aplikasi Sistem Persamaan Linear}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{SoalAplikasi.png}
+    \caption{Soal Aplikasi SPL mengenai Sistem Reaktor}
+    \label{soal-aplikasi-SPL}
+\end{figure}
+Kita mempunyai Sistem Persamaan Linear sebagai berikut : 
+\[
+\begin{aligned}
+m_{Ain} + Q_{BA}x_B-Q_{AB}x_A-Q_{AC}x_{A}&= 0\\
+Q_{AB}x_A-Q_{BA}x_B-Q_{BC}x_B&=0\\
+m_{Cin} + Q_{AC}x_A + Q_{BC}x_B-Q_{Cout}x_C &= 0
+\end{aligned}
+\]
+Karena bentuknya masih tidak terstruktur dengan baik, maka kita bisa ubah menjadi bentuk SPL $Ax=b$ 
+\[\left\{
+\begin{aligned}
+    (Q_{AB} +Q_{AC})x_A - Q_{BA}x_B &= m_{Ain}\\
+    Q_{AB}x_A-(Q_{BA} + Q_{BC})x_B &= 0\\
+    -Q_{AC}x_A- Q_{BC}x_B + Q_{Cout}x_C &= m_{Cin}
+\end{aligned}
+\right.~\rightarrow
+\left\{
+\begin{aligned}
+120x_A-60x_B &= 1300\\
+40x_A-80x_B &= 0\\
+-80x_A-20x_B+150x_C &= 200
+\end{aligned}
+\right.
+\]
+
+Dari sistem persamaan linear tersebut, didapatkan bentuk matriks \textit{augmented},
+\[\left(
+\begin{array}{ccc|c}
+120 & -60 & 0 & 1300\\ 
+40 & -80 & 0 & 0\\
+-80 & -20 & 150 & 200
+\end{array}
+\right)
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{AplikasiSPL1.png}
+    \includegraphics[width=0.47\linewidth]{AplikasiSPL2.png}
+    \caption{Penyelesaian dengan Metode Gauss-Jordan. \footnotesize Dokumentasi Pribadi}
+    \label{AplikasiSPL}
+\end{figure}
+Pada sistem persamaan linear di atas. Program kami menggunakan metode eliminasi Gauss-Jordan hingga mendapatkan hasil matriks eselon baris tereduksi sebagai berikut. 
+\[
+\begin{bmatrix}
+1 & 0 & 0 & 14.444\\
+0 & 1 & 0 & 7.222\\
+0 & 0 & 1 & 10\\
+\end{bmatrix}
+\]
+Berdasarkan perhitungan kami, hasil dari program sudah benar. Langkah-langkah dimulai dengan mencari pivot untuk memudahkan perhitungan. Selanjutnya, baris pivot tersebut dinormalisasi agar \textit{leading one}. Setelah itu, setiap baris di kurangi dengan kelipatan baris pivot tersebut agar kolom dibawah leading one tersebut bernilai 0. Untuk metode Gauss-Jordan, setiap elemen di bawah dan di atas \textit{leading one} harus bernilai nol. Oleh karena itu, metode OBE perlu dilakukan berulang kali agar setiap kolom hanya tersisa nilai 1. Kecuali pada kolom yang tidak mempunyai elemen.
+
+\subsection{Studi Kasus Interpolasi Polinomial}
+\subsubsection{Studi Kasus 1}
+\[
+\begin{array}{c|ccccccc}
+x & 0.1 & 0.3 & 0.5 & 0.7 & 0.9 & 1.1 & 1.3 \\ \hline
+f(x) & 0.003 & 0.067 & 0.148 & 0.248 & 0.370 & 0.518 & 0.697
+\end{array}
+\]
+Karena bentuknya belum sesuai dengan input yang seharusnya. tabel diubah kedalam bentuk point (x,y):
+
+\[
+\begin{array}{c|c}
+x & y  \\ \hline
+0.1 & 0.003 \\
+0.3 & 0.067 \\
+0.5 & 0.148 \\
+0.7 & 0.248 \\
+0.9 & 0.370 \\
+1.1 & 0.518 \\
+1.3 & 0.697
+\end{array}
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{Interpolasi1.1.png}
+    \includegraphics[width=0.47\linewidth]{Interpolasi1.2.png}
+    \caption{Interpolasi dengan OBE.\footnotesize Dokumentasi Pribadi}
+    \label{fig:placeholder}
+\end{figure}
+Dengan menggunakan metode reduksi baris/ OBE akan didapat nilai dari persamaan polinomial yaitu:
+\[P(x) = 0.026x^4 + 0.197x^2 + 0.240x - 0.023\]
+Dari persamaan yang telah kita peroleh, akan kami uji beberapa nilai x :\\
+\textbf{a. x = 0.2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi1.1.png}
+    \caption{Hasil Interpolasi x bernilai 0.2\footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.1}
+\end{figure}
+
+\textbf{b. x = 0.55}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi1.2.png}
+    \caption{Hasil Interpolasi x bernilai 0.55\footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi1.2}
+\end{figure}
+
+\textbf{c. x = 0.85}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi1.3.png}
+    \caption{Hasil Interpolasi x bernilai 0.85\footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.3}
+\end{figure}
+\textbf{d. x = 1.28}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi1.4.png}
+    \caption{Hasil Interpolasi x bernilai 9.1.28\footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.3}
+\end{figure}
+\subsubsection{Studi Kasus 2}
+Di bawah ini diperlihatkan jumlah kasus baru Covid-19 di Indonesia mulai dari tanggal 17 Juni 2022 hingga 31 Agustus
+2022:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Tanggal} & \textbf{Tanggal (desimal)} & \textbf{Jumlah Kasus Baru} \\ \hline
+17/06/2022 & 6.567 & 12.624 \\ \hline
+30/06/2022 & 6.967 & 21.807 \\ \hline
+08/07/2022 & 7.258 & 38.391 \\ \hline
+14/07/2022 & 7.451 & 19.541 \\ \hline
+21/07/2022 & 7.548 & 19.582 \\ \hline
+01/08/2022 & 8.032 & 28.935 \\ \hline
+08/08/2022 & 8.258 & 25.854 \\ \hline
+15/08/2022 & 8.484 & 20.935 \\ \hline
+22/08/2022 & 8.709 & 12.408 \\ \hline
+31/08/2022 & 8.997 & 10.534 \\ \hline
+\end{tabular}
+\caption{Data jumlah kasus baru berdasarkan tanggal}
+\label{tab:kasusbaru}
+\end{table}
+
+Tanggal (desimal) didapat dari $bulan + \frac{tanggal}{jumlah \;hari\;pada\;bulan\;tersebut}$. Program kami meminta input berupa (x,y) sehingga kami ubah menjadi matriks A sebagai berikut. 
+
+\[
+\begin{array}{c|c}
+x & y \\ \hline
+6.567 & 12.624\\
+6.967 & 21.807\\
+7.258 & 38.391\\
+7.451 & 19.541\\
+7.548 & 19.582\\
+8.032 & 28.935\\
+8.258 & 25.854\\
+8.484 & 20.935\\
+8.709 & 12.408\\
+8.997 & 10.534
+\end{array}
+\]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.47\linewidth]{Interpolasi2.1.png}
+    \includegraphics[width=0.47\linewidth]{Interpolasi2.2.png}
+    \caption{Interpolasi dengan OBE\footnotesize1. Dokumentasi Pribadi}
+    \label{studi-kasus-2.1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Interpolasi2.3.png}
+    \caption{Interpolasi dengan OBE\footnotesize2. Dokumentasi Pribadi}
+    \label{studi-kasus-2.2}
+\end{figure}
+Dengan metode reduksi baris/OBE, program berhasil menjalankan program hingga mendapatkan hasil polinom akhir sebagai berikut. 
+\[
+\begin{aligned}
+P(x)= &-500.144x^9 + 35636.669x^8-1127184.937x^7\\
+&+20772184.917x^6-245781354.098x^5+1936344883.751x^4\\
+&-10157256387.838x^3+34208069147.480x^2-67117251200.257x+58450267730.803
+\end{aligned}
+\]
+    
+Dari persamaan yang telah kita peroleh, akan kami uji beberapa tanggal :\\
+\textbf{a. 16/07/2022}
+Jika kita konversi ke desimal maka $x=7.516$
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi2.1.png}
+    \caption{Hasil Interpolasi x bernilai 7.516. \footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.1}
+\end{figure}
+\textbf{b. 10/08/2022}
+Jika kita konversi ke desimal maka $x=8.32358$
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi2.2.png}
+    \caption{Hasil Interpolasi x bernilai 8.324. \footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.2}
+\end{figure}
+\textbf{c. 05/09/2022}
+Jika kita konversi ke desimal maka $x=9.167$
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{hasilInterpolasi2.3.png}
+    \caption{Hasil Interpolasi x bernilai 9.167. \footnotesize Dokumentasi Pribadi}
+    \label{hasilInterpolasi2.3}
+\end{figure}
+
+\subsection{Studi Kasus Interpolasi Splina Bézier Kubik}
+Kita perlu mencari titik-titik kontrol dari tiap segmen kurva splina Bézier kubik yang melalui titik $(0,0),(3,11),(6,-4),(8,0),(11,-10),(17,0)$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{bezier1.png}
+    \includegraphics[width=0.45\linewidth]{bezier2.png}
+    \includegraphics[width=0.7\linewidth]{bezier3.png}
+    \caption{Interpolasi Bézier Kubik}
+    \label{bezier-kubik}
+\end{figure}
+\noindent Pada studi kasus ini program menerima titik-titik data
+$(0,0),(3,11),(6,-4),(8,0),(11,-10),(17,0)$ dan membangun kurva spline Bézier kubik yang kontinu pada sambungan antar-segmen. Untuk memperoleh titik kontrol internal setiap segmen pertama-tama program membentuk sistem persamaan linear untuk turunan pertama pada titik sambungan, $D_1,\dots,D_4$, berdasarkan kondisi kontinuitas yang dipilih. Koefisien sistem tersebut diringkas dalam matriks koefisien dan vektor ruas kanan sehingga terbentuk matriks augmented.
+\[
+\begin{bmatrix}
+12 & 3 & 0 & 0 & -12\\
+3  &10 & 2 & 0 & -12\\
+0  & 2 &10 & 3 & -2\\
+0  & 0 & 3 &18 & -45
+\end{bmatrix},
+\]
+
+\noindent Matriks augmented di atas diselesaikan oleh program menggunakan operasi baris elementer (Eliminasi Gauss–Jordan). Secara ringkas program memilih pivot, melakukan normalisasi baris pivot menjadi \textit{leading one}, lalu menghilangkan elemen-elemen di atas dan di bawah pivot sehingga diperoleh bentuk eselon baris tereduksi. Dari keluaran program terlihat langkah-langkah normalisasi dan eliminasi untuk setiap kolom, hingga akhirnya diperoleh solusi turunan
+\[
+D_0=0,\; D_1=-0.712,\; D_2=-1.151,\; D_3=0.821,\; D_4=-2.637,\; D_5=0,
+\]
+di mana nilai $D_0$ dan $D_5$ diambil nol sesuai kondisi batas natural pada ujung kurva.
+
+\noindent Setelah nilai-nilai turunan diketahui, program menghitung titik kontrol internal untuk setiap segmen Bézier kubik. Untuk segmen antara $P_i=(x_i,y_i)$ dan $P_{i+1}=(x_{i+1},y_{i+1})$ titik kontrol arah dihitung dengan rumus perbedaan posisi dan turunan pada ujung segmen, sehingga titik kontrol $P_{i,1}$ dan $P_{i,2}$ memenuhi hubungan bentuk parametrik Bézier kubik. Dengan demikian setiap segmen dinyatakan oleh
+\[
+\begin{aligned}
+B_x(t) &= (1-t)^3 x_i + 3t(1-t)^2 x_{i,1} + 3t^2(1-t) x_{i,2} + t^3 x_{i+1},\\
+B_y(t) &= (1-t)^3 y_i + 3t(1-t)^2 y_{i,1} + 3t^2(1-t) y_{i,2} + t^3 y_{i+1},
+\end{aligned}\qquad t\in[0,1],
+\]
+dengan pasangan $(x_{i,1},y_{i,1})$ dan $(x_{i,2},y_{i,2})$ yang diproduksi dari kombinasi $(x_{i+1}-x_i)$ dan turunan $D_i,D_{i+1}$. Program menampilkan hasil numerik untuk tiap segmen; misalnya untuk segmen pertama diperoleh titik kontrol $P_0=(0,0),P_{0,1}=(1.000,0.000),\;P_{0,2}=(2.000,11.712),\;P_1=(3.000,11.000)$, dan seterusnya untuk segmen berikutnya. Program kami secara numerik sudah memenuhi karakteristik splina Bézier kubik.
+
+
+\subsection{Studi Kasus Regresi Polinomial Berganda}
+\begin{table}[H]
+\centering
+\caption{Data Input Regresi Polinomial Berganda (disingkat)}
+\begin{tabular}{cccc}
+\hline
+\textbf{X$_1$} & \textbf{X$_2$} & \textbf{X$_3$} & \textbf{Y} \\
+\hline
+1011.00 & 23.39 & 7.27 & 4736.51 \\
+1206.50 & 14.74 & 7.94 & 4677.34 \\
+1450.63 & 28.58 & 7.35 & 3388.85 \\
+1158.40 & 27.18 & 7.43 & 4899.17 \\
+1159.92 & 22.52 & 7.92 & 4974.25 \\
+\ldots & \ldots & \ldots & \ldots \\
+945.35 & 11.01 & 7.70 & 4524.58 \\
+755.42 & 10.02 & 7.73 & 4286.65 \\
+537.17 & 13.14 & 7.66 & 3620.27 \\
+1897.53 & 20.52 & 7.94 & 517.21 \\
+\hline
+\multicolumn{3}{c}{\textbf{Derajat Regresi}} & \textbf{3} \\
+\hline
+\end{tabular}
+\label{tab:data-regresi}
+\end{table}
+\noindent Setelah menerima input data di atas, mula-mula program akan memvalidasi apakah derajat regresi valid menggunakan rumus p = $\binom{d+k}{k}$, dengan p adalah jumlah suku atau koefisien dalam persamaan regresi polinomial berganda, d adalah derajat regresi, dan k adalah banyaknya variabel independen. Derajat regresi akan valid apabila jumlah data (n) $\geq$ p.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/regresi1.png}
+    \caption{Validasi Derajat Regresi\footnotesize2. Dokumentasi Pribadi}
+\end{figure}
+\noindent Seperti yang telah dijelaskan sebelumnya, persamaan regresi polinomial berganda akan memiliki jumlah suku sebanyak p (terdiri dari variabel dan koefisiennya). Berdasarkan data di atas, dengan derajat regresi 3, maka akan diperoleh persamaan regresi dengan total 20 suku.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\linewidth]{images/regresi2.png}
+    \caption{Mencari Seluruh Suku Persamaan Regresi\footnotesize2. Dokumentasi Pribadi}
+\end{figure}
+\noindent Selanjutnya akan dicari koefisien dari setiap variabel yang ada, melalui persamaan $X^T$ X$\hat{\beta}$ = $X^T$ Y, dengan X adalah matriks berukuran n data $\times$ p yang elemennya dapat diperoleh dari substitusi nilai variabel independen pada setiap baris data ke dalam variabel-variabel pada suku persamaan regresi, $\beta$ adalah matriks berukuran n data $\times$ 1 yang elemennya merupakan koefisien dari persamaan regresi, dan Y adalah matriks berukuran n data $\times$ 1 yang elemennya merupakan nilai variabel dependen. Untuk mencari koefisien, persamaan sebelumnya dapat diturunkan menjadi $\hat{\beta}$ = $(X^T X)^{-1}$ $X^T$ Y. Berikut adalah hasil perhitungannya,
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/regresi3.png}
+    \caption{Perhitungan\footnotesize2. Dokumentasi Pribadi}
+    \includegraphics[width=0.8\linewidth]{images/regresi4.png}
+    \caption{Hasil Persamaan Regresi\footnotesize2. Dokumentasi Pribadi}
+\end{figure}
+\noindent Dapat dilihat bahwa langkah-langkah perhitungan tidak tersajikan dengan baik pada terminal, hal ini dikarenakan ukuran matriks yang besar. Sebagai gambaran, input data di atas akan menghasilkan matriks X berukuran 50 $\times$ 20 dan transposenya akan berukuran 20 $\times$ 50 sehingga hasil dari $X^T$ X adalah matriks berukuran 20 $\times$ 20. Kemudian, apabila dilakukan pencarian invers dengan metode augmen maka akan dibentuk matriks berukuran 20 $\times$ 40, dengan hasil akhir matriks berukuran 20 $\times$ 20. Matriks $\hat{\beta}$ tetap dapat tersajikan dengan baik karena ukurannya hanya 20 $\times$ 1, yang diperoleh dari perkalian matriks $(X^T X)^{-1}$ berukuran 20 $\times$ 20 dengan matriks ($X^T$ Y)  berukuran 20 $\times$ 1.
+\noindent Setelah memperoleh persamaan regresi polinomial berganda, dapat dilakukan evaluasi model dengan melakukan input dari nilai variabel independen dan variabel dependen dari suatu baris data dan program akan menghitung sisaannya. Sebagai contoh, kami melakukan input nilai-nilai variabel dari baris pertama data, sebagai berikut,
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/regresi5.png}
+    \caption{Evaluasi Persamaan Regresi\footnotesize2. Dokumentasi Pribadi}
+\end{figure}
+
+\newpage
+\section{\large Penutup}
+\leavevmode\indent Dari pengerjaan Tugas Besar IF2123 Aljabar Linier dan Geometri, telah berhasil dibuat kalkulator Matrix yang mampu melakukan berbagai operasi matrix seperti SPL (metode Gauss, Gauss-Jordan, Determinan), Determinan, Invers, Interpolasi, dan Regresi Polinomial Berganda.
+Tugas ini membuktikan bahwa konsep-konsep aljabar linear dapat diimplementasikan dengan baik dalam bentuk program komputasional menggunakan bahasa java. Dengan menggunakan pendekat OOP (Object Oriented Programming) dan algoritma numerik yang efisien, program ini mampu menyelesaikan perhitungan yang kompleks dengan cepat dan cukup akurat.
+
+Selain memperdalam pengetahuan mengenai teori matrix, perancangan dan pembuatan tugas ini juga mengasah kemampuan dalam perancangan algoritma, pengelolaan input-output data, dan penerapan logika komputasi secara sistematis.
+
+Secara keseluruhan, tugas besar ini menunjukkan adanya integrasi antara matematika dan pemrograman yang dapat membantu menghasilkan solusi praktis yang bermanfaat dalam penyelesaiaan berbagai persoalan di bidang teknik dan sains.
+
+Ke depannya, akurasi hasil program dapat ditingkatkan dengan memperluas batas presisi angka desimal (lebih dari tiga digit di belakang koma), sehingga hasil perhitungan menjadi lebih presisi dan mendekati nilai sebenarnya.
+
+\newpage
+\section{\large Daftar Pustaka}
+[1] W3Schools, \textit{Java Tutorial}, W3schools.com, 2019.  
+Available at: \url{https://www.w3schools.com/java/}
+
+[2] GeeksforGeeks, \textit{Determinant of Matrix with Solved Examples}, Feb. 19, 2021.  
+Available at: \url{https://www.geeksforgeeks.org/maths/what-is-determinant-of-a-matrix/}
+
+[3] “Bab 3 Sistem Persamaan Linear.” Accessed: Oct. 05, 2025. [Online].  
+Available at: \url{https://spada.uns.ac.id/pluginfile.php/258664/mod_resource/content/1/SPL.pdf}
+
+[4] R. Munir, “Index of /~rinaldi.munir/AljabarGeometri/2025-2026,” ITB, 2025.  
+Available at: \url{https://informatika.stei.itb.ac.id/~rinaldi.munir/AljabarGeometri/2025-2026}
+
+
+\newpage
+\section*{\Large Lampiran}
+\addcontentsline{toc}{section}{Lampiran}
+
+Kode sumber dan hasil implementasi tugas besar ini dapat diakses melalui repositori GitHub berikut:
+
+\vspace{0.8em}
+
+\noindent
+\textbf{Link Repositori GitHub:} \\
+\href{https://github.com/IRK-23/algeo1-tba}{\texttt{https://github.com/IRK-23/algeo1-tba}}
+
+\vspace{1em}
+
+Repositori tersebut berisi seluruh kode, data input test, serta dokumentasi yang digunakan dalam penyusunan tugas besar ini.
+\end{document}
